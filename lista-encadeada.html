@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlgoPlay - Lista Encadeada</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
+    
+    <!-- PrismJS Theme -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.css" rel="stylesheet" />
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        
+        <header class="main-header glass-panel glow-effect">
+            <div class="logo">
+                <span class="logo-icon">🔗</span>
+                <div class="logo-text">
+                    <h1>Lista <span class="badge-v2" style="background: var(--blue);">Encadeada</span></h1>
+                    <p>O Trem da Programação</p>
+                </div>
+            </div>
+            <nav class="nav-tabs">
+                <button class="nav-tab" data-tab="teoria"><span class="tab-icon">🧠</span> O Conceito</button>
+                <button class="nav-tab active" data-tab="simulador"><span class="tab-icon">🎮</span> Simulador</button>
+                <button class="nav-tab" data-tab="codigo"><span class="tab-icon">💻</span> Código em C</button>
+            </nav>
+            <div class="school-badge" style="border: none; background: transparent; padding: 0;">
+                <a href="index.html" class="btn btn-primary" style="text-decoration: none;">⬅️ Voltar para Home</a>
+            </div>
+        </header>
+
+        <main class="main-content">
+            
+            <!-- TAB TEORIA -->
+            <section id="tab-teoria" class="tab-pane">
+                <div class="card glass-panel glow-effect" style="margin-bottom: 20px; border-color: var(--blue);">
+                    <h2>🔗 O que é uma Lista Encadeada?</h2>
+                    <p class="intro-text">
+                        Enquanto um <strong>Vetor (Array)</strong> exige que todos os elementos fiquem grudados lado a lado na memória (o que dá dor de cabeça para aumentar o tamanho depois), a <strong>Lista Encadeada</strong> é como um trem com vagões espalhados pela cidade inteira!
+                    </p>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
+                        <div class="explanation-step" style="margin-bottom: 0;">
+                            <div class="step-num">🚂</div>
+                            <div class="step-content">
+                                <h3>Como os vagões se acham?</h3>
+                                <p style="font-size: 0.95rem;">
+                                    Cada vagão (Nó) tem duas coisas: A carga (O valor) e um barbante apontando para o endereço exato de onde está o próximo vagão (Ponteiro <code>proximo</code>). Não importa onde eles estejam na memória, o trem nunca descarrila!
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="explanation-step" style="margin-bottom: 0; border-left-color: var(--blue);">
+                            <div class="step-num" style="background: var(--blue);">🚀</div>
+                            <div class="step-content">
+                                <h3>Vantagens</h3>
+                                <ul class="memory-parts-list" style="margin-top: 5px;">
+                                    <li><strong class="color-left">Tamanho Dinâmico:</strong> Pode crescer e encolher infinitamente.</li>
+                                    <li><strong class="color-data">Inserção Rápida:</strong> Adicionar no começo é super rápido (O(1)).</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2col">
+                    <div class="card glass-panel glow-effect panel-theory">
+                        <h2>Anatomia de um Nó (Vagão)</h2>
+                        <div class="explanation-step">
+                            <div class="step-num">1</div>
+                            <div class="step-content">
+                                <h3>Dentro da Memória</h3>
+                                <ul class="memory-parts-list">
+                                    <li><strong class="color-data">Valor:</strong> O dado que queremos guardar.</li>
+                                    <li><strong class="color-right">Próximo (Next):</strong> O endereço do próximo nó.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="explanation-step">
+                            <div class="step-num">2</div>
+                            <div class="step-content">
+                                <h3>O Cabo e o Fim da Linha</h3>
+                                <p>O primeiro nó é chamado de <strong>CABEÇA (Head)</strong>. O último nó sempre aponta para <strong>NULL</strong>, que é a parede final do trilho.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card glass-panel glow-effect panel-sandbox">
+                        <h2>Tabela da Memória (Heap)</h2>
+                        <div class="sandbox-controls">
+                            <button id="btn-play-create" class="btn btn-primary">Criar Cabeça</button>
+                            <button id="btn-play-right" class="btn btn-secondary" disabled>Ligar Próximo</button>
+                            <button id="btn-play-reset" class="btn btn-danger">🗑️ Limpar</button>
+                        </div>
+
+                        <div class="heap-simulator">
+                            <table class="heap-table">
+                                <thead>
+                                    <tr><th>Endereço</th><th>Bloco (Nó)</th></tr>
+                                </thead>
+                                <tbody id="heap-table-body">
+                                    <tr class="empty-row"><td colspan="2">Memória vazia.</td></tr>
+                                </tbody>
+                            </table>
+                            <div class="variables-list" id="variables-list" style="margin-top: 10px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB SIMULADOR -->
+            <section id="tab-simulador" class="tab-pane active">
+                <div class="simulator-layout">
+                    <div class="simulator-sidebar">
+                        <div class="card glass-panel glow-effect control-group">
+                            <h3 style="font-size: 1.3rem; margin-bottom: 15px;">🎬 O Show da Lista</h3>
+                            <p class="group-desc">Cenas automáticas prontas para rodar:</p>
+                            <div class="scenario-buttons">
+                                <button class="btn btn-scenario" id="btn-scen-append" style="border-color: var(--blue);">
+                                    <span class="scen-icon">➡️</span>
+                                    <div class="scen-texts">
+                                        <strong>Inserir 5 no Final</strong>
+                                        <span>Veja ele percorrendo (O(n))</span>
+                                    </div>
+                                </button>
+                                <button class="btn btn-scenario" id="btn-scen-prepend" style="border-color: var(--emerald);">
+                                    <span class="scen-icon">⬅️</span>
+                                    <div class="scen-texts">
+                                        <strong>Inserir 5 no Início</strong>
+                                        <span>Veja como é instantâneo (O(1))</span>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="card glass-panel glow-effect control-group">
+                            <h3>🕹️ Modo Livre</h3>
+                            <div class="input-action-row" style="margin-bottom: 15px;">
+                                <input type="number" id="input-val" placeholder="Ex: 42">
+                                <button id="btn-insert-end" class="btn btn-primary">No Fim</button>
+                            </div>
+                            <div class="quick-setup-row">
+                                <button id="btn-insert-start" class="btn btn-success">No Início</button>
+                                <button id="btn-search" class="btn btn-outline">Buscar</button>
+                            </div>
+                            <div class="quick-setup-row" style="margin-top: 10px;">
+                                <button id="btn-remove" class="btn btn-outline-danger">Remover Nó</button>
+                                <button id="btn-clear-list" class="btn btn-danger">💥 Limpar</button>
+                            </div>
+                            <div style="margin-top: 15px;">
+                                <label for="range-speed" style="font-size: 0.85rem; color: var(--text-secondary);">Velocidade:</label>
+                                <input type="range" id="range-speed" min="50" max="1500" value="800" step="50" style="width: 100%;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="simulator-arena">
+                        <div class="hud-top">
+                            <div class="narrator-box glass-panel glow-effect" style="border-color: var(--blue);">
+                                <span class="narrator-icon">🦉</span>
+                                <div class="narrator-text" id="sim-narrator">Pronto para engatar uns vagões!</div>
+                            </div>
+                            <div class="complexity-box glass-panel glow-effect" style="border-color: var(--blue);">
+                                <div class="comp-label">Passos Dados</div>
+                                <div class="comp-value" id="sim-comparisons">0</div>
+                                <div class="comp-info">Big O da operação!</div>
+                            </div>
+                        </div>
+                        <div class="card glass-panel glow-effect tree-viewport">
+                            <div class="svg-container" id="svg-viewport-wrapper">
+                                <svg id="tree-svg" width="100%" height="450">
+                                    <g id="tree-group-pan" transform="translate(0,0) scale(1)"></g>
+                                </svg>
+                            </div>
+                            <div class="viewport-hints">Arraste para mover a câmera!</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB CODIGO C -->
+            <section id="tab-codigo" class="tab-pane">
+                <div class="code-tab-layout">
+                    <div class="code-selector">
+                        <button class="code-select-btn active" data-code="struct">Estrutura do Nó</button>
+                        <button class="code-select-btn" data-code="insertEnd">Inserir no Fim (Append)</button>
+                        <button class="code-select-btn" data-code="insertStart">Inserir no Início</button>
+                        <button class="code-select-btn" data-code="remove">Remover Valor</button>
+                    </div>
+
+                    <div class="code-display-grid">
+                        <div class="card glass-panel code-viewer-card">
+                            <div class="code-header"><span class="code-filename" id="code-filename-lbl">lista.h</span></div>
+                            <div class="code-container line-numbers"><pre><code class="language-c" id="interactive-code-block"></code></pre></div>
+                        </div>
+                        <div class="card glass-panel code-explanation-card">
+                            <h3>A Magia dos Ponteiros</h3>
+                            <div class="explanation-box" id="explanation-box">
+                                <div class="exp-placeholder"><span class="exp-icon">👉</span><p>Passe o mouse nas linhas para entender.</p></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        <footer class="main-footer" style="text-align: center; margin-top: 20px; padding: 20px; color: var(--text-muted);">
+            <p><strong>AlgoPlay</strong> - Explorando Estruturas de Dados de forma visual e lúdica. 🚀</p>
+        </footer>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
+    <script src="lista-encadeada.js"></script>
+</body>
+</html>

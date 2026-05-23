@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlgoPlay - Pilha (Stack)</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,700;1,400&family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
+    
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.css" rel="stylesheet" />
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        
+        <header class="main-header glass-panel glow-effect">
+            <div class="logo">
+                <span class="logo-icon">🥞</span>
+                <div class="logo-text">
+                    <h1>A Estrutura <span class="badge-v2" style="background: var(--rose);">Pilha</span></h1>
+                    <p>Stack LIFO: O último a entrar, primeiro a sair.</p>
+                </div>
+            </div>
+            <nav class="nav-tabs">
+                <button class="nav-tab" data-tab="teoria"><span class="tab-icon">🧠</span> O Conceito</button>
+                <button class="nav-tab active" data-tab="simulador"><span class="tab-icon">🎮</span> Simulador</button>
+                <button class="nav-tab" data-tab="codigo"><span class="tab-icon">💻</span> Código em C</button>
+            </nav>
+            <div class="school-badge" style="border: none; background: transparent; padding: 0;">
+                <a href="index.html" class="btn btn-primary" style="text-decoration: none;">⬅️ Voltar para Home</a>
+            </div>
+        </header>
+
+        <main class="main-content">
+            
+            <section id="tab-teoria" class="tab-pane">
+                <div class="card glass-panel glow-effect" style="margin-bottom: 20px; border-color: var(--rose);">
+                    <h2>🥞 O que é uma Pilha?</h2>
+                    <p class="intro-text">
+                        Pense em uma pilha de pratos na pia da cozinha. Quando você vai lavar a louça, você não puxa o prato de baixo (senão tudo quebra!). Você pega o prato que está no <strong>TOPO</strong>. Essa é a regra <strong>LIFO</strong> (<em>Last In, First Out</em>).
+                    </p>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
+                        <div class="explanation-step" style="margin-bottom: 0;">
+                            <div class="step-num">🎯</div>
+                            <div class="step-content">
+                                <h3>Como funciona?</h3>
+                                <p style="font-size: 0.95rem;">
+                                    Diferente da Lista Encadeada onde podemos passear pelos vagões, na Pilha o nosso único ponto de acesso é o ponteiro <strong>TOPO</strong>. Qualquer elemento novo entra por ali, e se quisermos remover, também tem que ser pelo topo!
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="explanation-step" style="margin-bottom: 0; border-left-color: var(--rose);">
+                            <div class="step-num" style="background: var(--rose);">🚀</div>
+                            <div class="step-content">
+                                <h3>Casos de Uso Reais</h3>
+                                <ul class="memory-parts-list" style="margin-top: 5px;">
+                                    <li><strong class="color-left">Ctrl+Z (Desfazer):</strong> Editores de texto empilham suas ações. Ao desfazer, tiram do topo.</li>
+                                    <li><strong class="color-data">Histórico do Navegador:</strong> O botão "Voltar" puxa a última página do topo da pilha.</li>
+                                    <li><strong class="color-right">Funções Recursivas:</strong> A "Call Stack" da memória do seu computador.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2col">
+                    <div class="card glass-panel glow-effect panel-theory">
+                        <h2>Anatomia da Pilha</h2>
+                        <div class="explanation-step">
+                            <div class="step-num">1</div>
+                            <div class="step-content">
+                                <h3>O Nó da Pilha</h3>
+                                <ul class="memory-parts-list">
+                                    <li><strong class="color-data">Valor:</strong> O dado guardado.</li>
+                                    <li><strong class="color-right">Abaixo (Next):</strong> Aponta para o nó que está debaixo dele.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="explanation-step">
+                            <div class="step-num">2</div>
+                            <div class="step-content">
+                                <h3>Push e Pop</h3>
+                                <p><strong>Push:</strong> Cria um nó, faz ele apontar para o antigo topo, e ele vira o novo topo.<br><strong>Pop:</strong> Pega o valor do topo, faz o topo virar o nó debaixo dele, e joga o antigo topo no lixo.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card glass-panel glow-effect panel-sandbox">
+                        <h2>Tabela da Memória (Heap)</h2>
+                        <div class="sandbox-controls">
+                            <button id="btn-play-create" class="btn btn-primary" style="background:var(--rose)">Push (Empilhar)</button>
+                            <button id="btn-play-reset" class="btn btn-danger">🗑️ Limpar</button>
+                        </div>
+                        <div class="heap-simulator">
+                            <table class="heap-table">
+                                <thead><tr><th>Endereço</th><th>Bloco (Nó)</th></tr></thead>
+                                <tbody id="heap-table-body"><tr class="empty-row"><td colspan="2">Pilha vazia.</td></tr></tbody>
+                            </table>
+                            <div class="variables-list" id="variables-list" style="margin-top: 10px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-simulador" class="tab-pane active">
+                <div class="simulator-layout">
+                    <div class="simulator-sidebar">
+                        <div class="card glass-panel glow-effect control-group">
+                            <h3 style="font-size: 1.3rem; margin-bottom: 15px;">🎬 O Show da Pilha</h3>
+                            <div class="scenario-buttons">
+                                <button class="btn btn-scenario" id="btn-scen-push" style="border-color: var(--rose);">
+                                    <span class="scen-icon">⬇️</span>
+                                    <div class="scen-texts">
+                                        <strong>Empilhar 5 blocos</strong>
+                                        <span>Veja a torre subir!</span>
+                                    </div>
+                                </button>
+                                <button class="btn btn-scenario" id="btn-scen-pop" style="border-color: var(--rose);">
+                                    <span class="scen-icon">⬆️</span>
+                                    <div class="scen-texts">
+                                        <strong>Desempilhar tudo</strong>
+                                        <span>LIFO em ação!</span>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="card glass-panel glow-effect control-group">
+                            <h3>🕹️ Modo Livre</h3>
+                            <div class="input-action-row" style="margin-bottom: 15px;">
+                                <input type="number" id="input-val" placeholder="Ex: 42">
+                                <button id="btn-push" class="btn btn-primary" style="background:var(--rose)">Push</button>
+                            </div>
+                            <div class="quick-setup-row">
+                                <button id="btn-pop" class="btn btn-outline-danger">Pop (Remover)</button>
+                                <button id="btn-clear-stack" class="btn btn-danger">💥 Limpar</button>
+                            </div>
+                            <div style="margin-top: 15px;">
+                                <label for="range-speed" style="font-size: 0.85rem; color: var(--text-secondary);">Velocidade:</label>
+                                <input type="range" id="range-speed" min="50" max="1500" value="800" step="50" style="width: 100%;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="simulator-arena">
+                        <div class="hud-top">
+                            <div class="narrator-box glass-panel glow-effect" style="border-color: var(--rose);">
+                                <span class="narrator-icon">🦉</span>
+                                <div class="narrator-text" id="sim-narrator">O Topo está vazio. Pode mandar o primeiro!</div>
+                            </div>
+                            <div class="complexity-box glass-panel glow-effect" style="border-color: var(--rose);">
+                                <div class="comp-label">Passos (Big O)</div>
+                                <div class="comp-value" id="sim-comparisons">0</div>
+                                <div class="comp-info">Na pilha, tudo é O(1)!</div>
+                            </div>
+                        </div>
+                        <div class="card glass-panel glow-effect tree-viewport">
+                            <div class="svg-container" id="svg-viewport-wrapper">
+                                <svg id="tree-svg" width="100%" height="450">
+                                    <g id="tree-group-pan" transform="translate(0,0) scale(1)"></g>
+                                </svg>
+                            </div>
+                            <div class="viewport-hints">Arraste para mover a câmera!</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tab-codigo" class="tab-pane">
+                <div class="code-tab-layout">
+                    <div class="code-selector">
+                        <button class="code-select-btn active" data-code="struct">Estrutura (Pilha)</button>
+                        <button class="code-select-btn" data-code="push">Push (Empilhar)</button>
+                        <button class="code-select-btn" data-code="pop">Pop (Desempilhar)</button>
+                    </div>
+
+                    <div class="code-display-grid">
+                        <div class="card glass-panel code-viewer-card">
+                            <div class="code-header"><span class="code-filename" id="code-filename-lbl">pilha.h</span></div>
+                            <div class="code-container line-numbers"><pre><code class="language-c" id="interactive-code-block"></code></pre></div>
+                        </div>
+                        <div class="card glass-panel code-explanation-card">
+                            <h3>A Magia LIFO</h3>
+                            <div class="explanation-box" id="explanation-box">
+                                <div class="exp-placeholder"><span class="exp-icon">👉</span><p>Passe o mouse nas linhas!</p></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        <footer class="main-footer" style="text-align: center; margin-top: 20px; padding: 20px; color: var(--text-muted);">
+            <p><strong>AlgoPlay</strong> - Explorando Estruturas de Dados de forma visual e lúdica. 🚀</p>
+        </footer>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
+    <script src="pilha.js"></script>
+</body>
+</html>
