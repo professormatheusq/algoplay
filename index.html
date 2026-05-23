@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BST.C - Árvore Binária de Busca Interativa</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,300&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        
+        <!-- Header -->
+        <header class="main-header">
+            <div class="logo">
+                <span class="logo-icon">🌳</span>
+                <div class="logo-text">
+                    <h1>BST<span class="highlight">.C</span></h1>
+                    <p>Árvores Binárias de Busca & Ponteiros</p>
+                </div>
+            </div>
+            <nav class="nav-tabs">
+                <button class="nav-tab active" data-tab="teoria">
+                    <span class="tab-icon">💡</span> Conceito e Ponteiros
+                </button>
+                <button class="nav-tab" data-tab="simulador">
+                    <span class="tab-icon">⚙️</span> Simulador BST
+                </button>
+                <button class="nav-tab" data-tab="codigo">
+                    <span class="tab-icon">💻</span> Código C Interativo
+                </button>
+                <button class="nav-tab" data-tab="quiz">
+                    <span class="tab-icon">🧠</span> Quiz e Desafios
+                </button>
+            </nav>
+            <div class="school-badge">
+                <span>FACULDADE SENAI</span>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- TAB 1: CONCEITOS E PONTEIROS -->
+            <section id="tab-teoria" class="tab-pane active">
+                <div class="grid-2col">
+                    <div class="card panel-theory">
+                        <h2>Desmistificando Nós e Ponteiros</h2>
+                        <p class="intro-text">
+                            Uma <strong>Árvore Binária</strong> não é nada mais que um conjunto de caixas ligadas por setas. Em C, chamamos essas caixas de <code>struct No</code> e as setas de <strong>Ponteiros</strong>.
+                        </p>
+                        
+                        <div class="explanation-step">
+                            <div class="step-num">1</div>
+                            <div class="step-content">
+                                <h3>Como é um Nó na Memória RAM?</h3>
+                                <p>Cada nó é guardado em um endereço de memória hexadecimal (ex: <code>0x5F3B</code>) e contém 3 partições:</p>
+                                <ul class="memory-parts-list">
+                                    <li><strong class="color-left">esquerda:</strong> Um ponteiro que guarda o endereço do filho menor (ou <code>NULL</code> se não houver).</li>
+                                    <li><strong class="color-data">valor (data):</strong> O dado que queremos salvar (ex: um número inteiro).</li>
+                                    <li><strong class="color-right">direita:</strong> Um ponteiro que guarda o endereço do filho maior (ou <code>NULL</code> se não houver).</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="explanation-step">
+                            <div class="step-num">2</div>
+                            <div class="step-content">
+                                <h3>O mistério do NULL e do Operador <code>-></code></h3>
+                                <p>
+                                    Quando dizemos que um nó aponta para <code>NULL</code> (ou <code>0x0</code>), significa que a seta não vai a lugar nenhum.
+                                    Usamos o operador de seta (<code>-></code>) para entrar na caixa apontada e ver o que tem dentro. 
+                                    Se tentarmos usar <code>-></code> em um ponteiro que é <code>NULL</code>, o programa trava (o famoso <strong>Segmentation Fault</strong>!).
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="pointer-code-snippet">
+                            <h4>Equivalência Visual em C:</h4>
+                            <pre><code><span class="keyword">typedef struct</span> <span class="type">No</span> {
+    <span class="keyword">int</span> valor;
+    <span class="keyword">struct</span> <span class="type">No</span>* esquerda;
+    <span class="keyword">struct</span> <span class="type">No</span>* direita;
+} <span class="type">No</span>;</code></pre>
+                        </div>
+                    </div>
+
+                    <div class="card panel-sandbox">
+                        <h2>Playground de Ponteiros</h2>
+                        <p class="subtitle">Interaja com os comandos abaixo para ver como os ponteiros se conectam na memória real!</p>
+                        
+                        <div class="sandbox-controls">
+                            <button id="btn-play-create" class="btn btn-primary">No* raiz = criarNo(50);</button>
+                            <button id="btn-play-left" class="btn btn-secondary" disabled>raiz->esquerda = criarNo(30);</button>
+                            <button id="btn-play-right" class="btn btn-secondary" disabled>raiz->direita = criarNo(70);</button>
+                            <button id="btn-play-reset" class="btn btn-danger">Resetar Playground</button>
+                        </div>
+
+                        <div class="memory-grid">
+                            <h3>Visualização de Memória RAM (Heap)</h3>
+                            <div class="ram-container" id="ram-view">
+                                <div class="ram-empty-msg">Clique em "criarNo(50)" acima para alocar memória!</div>
+                            </div>
+                            
+                            <div class="pointers-inspector">
+                                <h4>Variáveis de Ponteiro no escopo:</h4>
+                                <div class="variables-list" id="variables-list">
+                                    <div class="variable-item empty">Nenhuma variável alocada.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: SIMULADOR BST -->
+            <section id="tab-simulador" class="tab-pane">
+                <div class="simulator-layout">
+                    
+                    <!-- Left Sidebar - Controls -->
+                    <div class="simulator-sidebar">
+                        
+                        <!-- BST Operations -->
+                        <div class="card control-group">
+                            <h3>Operações da Árvore</h3>
+                            <div class="input-action-row">
+                                <input type="number" id="input-val" placeholder="Valor (1-99)" min="1" max="99">
+                                <button id="btn-insert" class="btn btn-success">Inserir</button>
+                            </div>
+                            <div class="input-action-row">
+                                <button id="btn-search" class="btn btn-primary">Buscar</button>
+                                <button id="btn-remove" class="btn btn-danger-action">Remover</button>
+                            </div>
+                            <div class="quick-setup-row">
+                                <button id="btn-random-tree" class="btn btn-outline">Árvore Aleatória</button>
+                                <button id="btn-clear-tree" class="btn btn-outline-danger">Limpar Tudo</button>
+                            </div>
+                        </div>
+
+                        <!-- Traversals / Percursos -->
+                        <div class="card control-group">
+                            <h3>Percursos (Travessias)</h3>
+                            <p class="group-desc">Veja como a recursão visita cada nó de maneira didática.</p>
+                            <div class="traversal-buttons">
+                                <button class="btn btn-traversal" data-traversal="preorder">
+                                    <span class="t-order">Raiz-E-D</span>
+                                    <span>Pré-Ordem</span>
+                                </button>
+                                <button class="btn btn-traversal" data-traversal="inorder">
+                                    <span class="t-order">E-Raiz-D</span>
+                                    <span>Em-Ordem</span>
+                                </button>
+                                <button class="btn btn-traversal" data-traversal="postorder">
+                                    <span class="t-order">E-D-Raiz</span>
+                                    <span>Pós-Ordem</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Animation Controls -->
+                        <div class="card control-group">
+                            <h3>Velocidade e Execução</h3>
+                            <div class="speed-slider-container">
+                                <label for="range-speed">Velocidade da Animação:</label>
+                                <input type="range" id="range-speed" min="200" max="2000" value="800" step="200">
+                                <div class="speed-labels">
+                                    <span>Rápida</span>
+                                    <span>Lenta</span>
+                                </div>
+                            </div>
+                            <div class="playback-controls">
+                                <button id="btn-sim-play-pause" class="btn btn-play" disabled>⏸ Pausar</button>
+                                <button id="btn-sim-step" class="btn btn-step" disabled>➡️ Passo-a-Passo</button>
+                            </div>
+                        </div>
+
+                        <!-- Tree Stats -->
+                        <div class="card control-group stats-card">
+                            <h3>Métricas da Árvore</h3>
+                            <div class="stats-grid">
+                                <div class="stat-box">
+                                    <span class="stat-label">Altura:</span>
+                                    <span id="stat-height" class="stat-val">-1</span>
+                                </div>
+                                <div class="stat-box">
+                                    <span class="stat-label">Qtd Nós:</span>
+                                    <span id="stat-count" class="stat-val">0</span>
+                                </div>
+                                <div class="stat-box">
+                                    <span class="stat-label">Menor Valor:</span>
+                                    <span id="stat-min" class="stat-val">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Main - Visual Area & Output logs -->
+                    <div class="simulator-arena">
+                        <!-- Canvas / SVG Viewport -->
+                        <div class="card tree-viewport">
+                            <div class="tree-viewport-header">
+                                <span class="status-indicator" id="sim-status">Pronto para simulação. Adicione nós!</span>
+                                <div class="legend">
+                                    <span class="legend-item"><span class="legend-color node-root"></span>Raiz</span>
+                                    <span class="legend-item"><span class="legend-color node-active"></span>Atual (Ponteiro)</span>
+                                    <span class="legend-item"><span class="legend-color node-success"></span>Encontrado</span>
+                                </div>
+                            </div>
+                            <div class="svg-container" id="svg-viewport-wrapper">
+                                <svg id="tree-svg" width="100%" height="450" viewBox="0 0 800 450">
+                                    <!-- Rendered dynamically by script.js -->
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Output and Stack Visualizers -->
+                        <div class="grid-2col-output">
+                            
+                            <!-- Trace / Console output -->
+                            <div class="card console-card">
+                                <h3>Saída de Dados (Output)</h3>
+                                <div class="console-output" id="console-output-box">
+                                    [ ]
+                                </div>
+                            </div>
+
+                            <!-- Execution Stack / Call Stack visualizer -->
+                            <div class="card stack-card">
+                                <h3>Pilha de Chamadas (Recursão)</h3>
+                                <div class="stack-view" id="call-stack-view">
+                                    <div class="stack-empty">Pilha vazia. Inicie uma travessia ou inserção.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: CODIGO C INTERATIVO -->
+            <section id="tab-codigo" class="tab-pane">
+                <div class="code-tab-layout">
+                    <!-- Left: Code Section Selector -->
+                    <div class="code-selector">
+                        <button class="code-select-btn active" data-code="struct">Definição do Nó</button>
+                        <button class="code-select-btn" data-code="insert">Inserção BST</button>
+                        <button class="code-select-btn" data-code="search">Busca BST</button>
+                        <button class="code-select-btn" data-code="delete">Remoção BST</button>
+                        <button class="code-select-btn" data-code="traversals">Percursos (Travessias)</button>
+                    </div>
+
+                    <!-- Right: Interactive Code Display and Explanation Panel -->
+                    <div class="code-display-grid">
+                        <div class="card code-viewer-card">
+                            <div class="code-header">
+                                <span class="code-filename" id="code-filename-lbl">arvore.h (Definição)</span>
+                                <button id="btn-copy-code" class="btn btn-copy">📋 Copiar Código</button>
+                            </div>
+                            <div class="code-container">
+                                <pre id="interactive-code-block"><!-- Populated dynamically with spans --></pre>
+                            </div>
+                        </div>
+
+                        <div class="card code-explanation-card">
+                            <h3>Explicação Interativa</h3>
+                            <p class="helper-text">Passe o mouse (ou clique) sobre as linhas destacadas do código para entender detalhadamente o que ocorre na memória C!</p>
+                            
+                            <div class="explanation-box" id="explanation-box">
+                                <div class="exp-placeholder">
+                                    <span class="exp-icon">🔍</span>
+                                    <p>Passe o mouse por uma linha do código para ver sua explicação passo a passo.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: QUIZ E DESAFIOS -->
+            <section id="tab-quiz" class="tab-pane">
+                <div class="quiz-container">
+                    <div class="card quiz-intro">
+                        <h2>Desafios da Árvore Binária</h2>
+                        <p>Teste o que você aprendeu sobre nós, ponteiros, inserção na BST e percursos recursivos. Ideal para revisar antes das provas do Senai!</p>
+                        <div class="quiz-score-banner">
+                            Pontuação Atual: <span id="quiz-score">0 / 0</span>
+                        </div>
+                    </div>
+
+                    <div class="grid-2col-quiz">
+                        <!-- Active Question Card -->
+                        <div class="card question-card" id="question-card">
+                            <!-- Populated dynamically by script.js -->
+                            <div class="question-header">
+                                <span class="question-num" id="quiz-q-num">Questão 1</span>
+                                <span class="question-category" id="quiz-q-category">Percursos</span>
+                            </div>
+                            <h3 class="question-text" id="quiz-q-text">Carregando pergunta...</h3>
+                            
+                            <div class="question-visual-box" id="quiz-q-visual">
+                                <!-- Can contain rendering of a specific tree -->
+                            </div>
+
+                            <div class="quiz-options" id="quiz-options-container">
+                                <!-- Rendered dynamically -->
+                            </div>
+
+                            <div class="quiz-footer">
+                                <button id="btn-submit-answer" class="btn btn-success" disabled>Responder</button>
+                                <button id="btn-next-question" class="btn btn-primary" style="display: none;">Próxima Questão</button>
+                            </div>
+                        </div>
+
+                        <!-- Feedback / Explanation Panel -->
+                        <div class="card quiz-feedback-card" id="quiz-feedback-card">
+                            <h3>Feedback do Desafio</h3>
+                            <div id="quiz-feedback-content" class="feedback-placeholder">
+                                <div class="feedback-icon">📝</div>
+                                <p>Selecione uma resposta e clique em "Responder" para ver o feedback e a explicação técnica detalhada.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+        
+        <!-- Footer -->
+        <footer class="main-footer">
+            <p>Criado para fins didáticos - Turma de Estrutura de Dados - Faculdade SENAI 🌳</p>
+        </footer>
+
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>
