@@ -1,39 +1,32 @@
 /* ====================================================
-   BST.C - MOTOR DE INTERATIVIDADE V2 PRO
+   BST.C - MOTOR LÚDICO V3 (À PROVA DE LEIGOS)
    ==================================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
     initTabs();
     initMouseGlow();
     initPointerPlaygroundV2();
-    initSimulatorV2();
+    initSimulatorV3();
     initCodeViewerV2();
-    initQuiz();
 });
 
 /* ====================================================
-   0. EFEITO GLOW GLOBAL (MOUSE TRACKING)
+   EFEITO GLOW GLOBAL
    ==================================================== */
 function initMouseGlow() {
     const cards = document.querySelectorAll(".glow-effect");
     document.addEventListener("mousemove", (e) => {
         cards.forEach((card) => {
             const rect = card.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            card.style.setProperty("--mouse-x", `${x}px`);
-            card.style.setProperty("--mouse-y", `${y}px`);
+            card.style.setProperty("--mouse-x", `${e.clientX - rect.left}px`);
+            card.style.setProperty("--mouse-y", `${e.clientY - rect.top}px`);
         });
     });
 }
 
-/* ====================================================
-   1. GERENCIAMENTO DE ABAS
-   ==================================================== */
 function initTabs() {
     const tabs = document.querySelectorAll(".nav-tab");
     const panes = document.querySelectorAll(".tab-pane");
-
     tabs.forEach(tab => {
         tab.addEventListener("click", () => {
             tabs.forEach(t => t.classList.remove("active"));
@@ -45,7 +38,7 @@ function initTabs() {
 }
 
 /* ====================================================
-   2. SIMULADOR DE HEAP MEMORY (V2)
+   TEORIA E MEMÓRIA HEAP
    ==================================================== */
 function initPointerPlaygroundV2() {
     const btnCreate = document.getElementById("btn-play-create");
@@ -54,506 +47,300 @@ function initPointerPlaygroundV2() {
     const btnReset = document.getElementById("btn-play-reset");
     const heapTableBody = document.getElementById("heap-table-body");
     const variablesList = document.getElementById("variables-list");
-
-    let nodes = {}; // Memory records
-    
-    // Lista sequencial de endereços fictícios
+    let nodes = {}; 
     const addrs = ["0x1A4F", "0x5C8B", "0x9D2E"];
 
     btnCreate.addEventListener("click", () => {
-        nodes.raiz = { id: 'raiz', addr: addrs[0], val: 50, left: "NULL", right: "NULL" };
+        nodes.raiz = { addr: addrs[0], val: 50, left: "NULL", right: "NULL", var: "Raiz" };
         renderHeap();
-        btnCreate.disabled = true;
-        btnLeft.disabled = false;
-        btnRight.disabled = false;
+        btnCreate.disabled = true; btnLeft.disabled = false; btnRight.disabled = false;
     });
 
     btnLeft.addEventListener("click", () => {
-        nodes.esq = { id: 'esq', addr: addrs[1], val: 30, left: "NULL", right: "NULL" };
-        nodes.raiz.left = nodes.esq.addr; // O pai atualiza seu ponteiro!
-        renderHeap();
-        btnLeft.disabled = true;
+        nodes.esq = { addr: addrs[1], val: 30, left: "NULL", right: "NULL", var: "Filho Esq" };
+        nodes.raiz.left = nodes.esq.addr; 
+        renderHeap(); btnLeft.disabled = true;
     });
 
     btnRight.addEventListener("click", () => {
-        nodes.dir = { id: 'dir', addr: addrs[2], val: 70, left: "NULL", right: "NULL" };
-        nodes.raiz.right = nodes.dir.addr; // O pai atualiza seu ponteiro!
-        renderHeap();
-        btnRight.disabled = true;
+        nodes.dir = { addr: addrs[2], val: 70, left: "NULL", right: "NULL", var: "Filho Dir" };
+        nodes.raiz.right = nodes.dir.addr; 
+        renderHeap(); btnRight.disabled = true;
     });
 
     btnReset.addEventListener("click", () => {
-        nodes = {};
-        renderHeap();
-        btnCreate.disabled = false;
-        btnLeft.disabled = true;
-        btnRight.disabled = true;
+        nodes = {}; renderHeap();
+        btnCreate.disabled = false; btnLeft.disabled = true; btnRight.disabled = true;
     });
 
     function renderHeap() {
-        heapTableBody.innerHTML = "";
-        variablesList.innerHTML = "";
-
+        heapTableBody.innerHTML = ""; variablesList.innerHTML = "";
         const keys = Object.keys(nodes);
         if (keys.length === 0) {
-            heapTableBody.innerHTML = `<tr class="empty-row"><td colspan="3">A memória Heap está limpa. Nenhum \`malloc\` foi chamado.</td></tr>`;
-            variablesList.innerHTML = `<div class="variable-item empty">Árvore Vazia</div>`;
+            heapTableBody.innerHTML = `<tr class="empty-row"><td colspan="2">Memória vazia. Nenhuma gaveta alocada.</td></tr>`;
             return;
         }
 
         keys.forEach((key, i) => {
             const node = nodes[key];
             const row = document.createElement("tr");
-            row.className = "anim-row";
-            // Atraso em cascata para animação
-            row.style.animationDelay = `${i * 0.1}s`;
-
-            let varName = key === "raiz" ? "No* raiz" : (key === "esq" ? "raiz->esquerda" : "raiz->direita");
-            
+            row.className = "anim-row"; row.style.animationDelay = `${i * 0.1}s`;
             row.innerHTML = `
                 <td>${node.addr}</td>
-                <td><span style="color:var(--text-muted)">sizeof(No) = 24 bytes</span></td>
-                <td>
-                    <div class="heap-block">
-                        <div class="heap-part"><span>esquerda</span><span style="color:var(--cyan)">${node.left}</span></div>
-                        <div class="heap-part"><span>valor</span><span style="color:var(--purple-light)">${node.val}</span></div>
-                        <div class="heap-part"><span>direita</span><span style="color:var(--emerald)">${node.right}</span></div>
-                    </div>
-                </td>
+                <td><strong style="color:var(--amber)">Valor: ${node.val}</strong> | Esq: <span style="color:var(--cyan)">${node.left}</span> | Dir: <span style="color:var(--rose)">${node.right}</span></td>
             `;
             heapTableBody.appendChild(row);
 
-            // Variável no stack/inspector
             const varEl = document.createElement("div");
             varEl.className = "variable-item";
-            varEl.innerHTML = `<span class="var-name">${varName}</span> = <span class="var-value">${node.addr}</span>`;
+            varEl.textContent = `${node.var} = ${node.addr}`;
             variablesList.appendChild(varEl);
         });
     }
 }
 
 /* ====================================================
-   3. SIMULADOR BST V2 COM PAN & ZOOM
+   SIMULADOR LÚDICO V3 (CENÁRIOS AUTOMÁTICOS)
    ==================================================== */
 class Node {
     constructor(valor) {
-        this.valor = valor;
-        this.esquerda = null;
-        this.direita = null;
+        this.valor = valor; this.esquerda = null; this.direita = null;
         this.id = Math.random().toString(36).substr(2, 9);
-        this.x = 0;
-        this.y = 0;
+        this.x = 0; this.y = 0;
     }
 }
 
-function initSimulatorV2() {
+function initSimulatorV3() {
     let root = null;
-    let animationSpeed = 600; // ms
-    let isPaused = false;
-    let stepResolver = null;
+    let animationSpeed = 800; // delay base
+    let totalComparisons = 0;
+    let isScenarioRunning = false;
 
-    // Elementos da interface
-    const svg = document.getElementById("tree-svg");
     const svgGroup = document.getElementById("tree-group-pan");
+    const svg = document.getElementById("tree-svg");
+    
+    // Controles
     const inputVal = document.getElementById("input-val");
     const btnInsert = document.getElementById("btn-insert");
     const btnSearch = document.getElementById("btn-search");
-    const btnRemove = document.getElementById("btn-remove");
-    const btnRandom = document.getElementById("btn-random-tree");
     const btnClear = document.getElementById("btn-clear-tree");
-    const btnPlayPause = document.getElementById("btn-sim-play-pause");
-    const btnStep = document.getElementById("btn-sim-step");
     const rangeSpeed = document.getElementById("range-speed");
     
-    const consoleBox = document.getElementById("console-output-box");
-    const callStackView = document.getElementById("call-stack-view");
-    const simStatus = document.getElementById("sim-status");
+    // Cenários
+    const btnScenRandom = document.getElementById("btn-scen-random");
+    const btnScenWorst = document.getElementById("btn-scen-worst");
+    const btnScenBest = document.getElementById("btn-scen-best");
+    
+    // HUD
+    const narrator = document.getElementById("sim-narrator");
+    const compBox = document.getElementById("sim-comparisons");
 
-    // LÓGICA DE PAN E ZOOM (SVG ViewBox / Transform)
-    let isPanning = false;
-    let startPoint = { x: 0, y: 0 };
-    let currentPan = { x: 0, y: 0 };
-    let currentScale = 1.0;
-    const btnZoomReset = document.getElementById("btn-zoom-reset");
+    // PAN E ZOOM
+    let isPanning = false, startPoint = {x:0,y:0}, currentPan = {x:0,y:0}, currentScale = 1.0;
+    svg.addEventListener("mousedown", e => { isPanning = true; startPoint = { x: e.clientX - currentPan.x, y: e.clientY - currentPan.y }; });
+    window.addEventListener("mousemove", e => { if (!isPanning) return; currentPan.x = e.clientX - startPoint.x; currentPan.y = e.clientY - startPoint.y; updateTransform(); });
+    window.addEventListener("mouseup", () => isPanning = false);
+    svg.addEventListener("wheel", e => { e.preventDefault(); let s = currentScale + (e.deltaY < 0 ? 0.05 : -0.05); currentScale = Math.min(Math.max(0.3, s), 2.5); updateTransform(); });
+    function updateTransform() { svgGroup.setAttribute("transform", `translate(${currentPan.x}, ${currentPan.y}) scale(${currentScale})`); }
+    function resetCamera() { currentPan = {x:0,y:0}; currentScale = 1.0; updateTransform(); }
 
-    svg.addEventListener("mousedown", (e) => {
-        isPanning = true;
-        startPoint = { x: e.clientX - currentPan.x, y: e.clientY - currentPan.y };
-        svg.style.cursor = "grabbing";
-    });
+    // VELOCIDADE
+    rangeSpeed.addEventListener("input", e => animationSpeed = 1550 - parseInt(e.target.value));
 
-    window.addEventListener("mousemove", (e) => {
-        if (!isPanning) return;
-        currentPan.x = e.clientX - startPoint.x;
-        currentPan.y = e.clientY - startPoint.y;
-        updateSVGTransform();
-    });
-
-    window.addEventListener("mouseup", () => {
-        isPanning = false;
-        svg.style.cursor = "grab";
-    });
-
-    svg.addEventListener("wheel", (e) => {
-        e.preventDefault();
-        const zoomIntensity = 0.05;
-        const wheel = e.deltaY < 0 ? 1 : -1;
-        
-        let novaEscala = currentScale + (wheel * zoomIntensity);
-        if (novaEscala < 0.3) novaEscala = 0.3;
-        if (novaEscala > 2.5) novaEscala = 2.5;
-        
-        currentScale = novaEscala;
-        updateSVGTransform();
-    });
-
-    btnZoomReset.addEventListener("click", () => {
-        currentScale = 1.0;
-        currentPan = { x: 0, y: 0 };
-        updateSVGTransform();
-        simStatus.textContent = "Câmera centralizada.";
-    });
-
-    function updateSVGTransform() {
-        svgGroup.setAttribute("transform", `translate(${currentPan.x}, ${currentPan.y}) scale(${currentScale})`);
-    }
-
-    // CONTROLES DE VELOCIDADE
-    rangeSpeed.addEventListener("input", (e) => {
-        // Inverte slider (maior val = menor delay)
-        animationSpeed = 1550 - parseInt(e.target.value);
-    });
-
-    btnPlayPause.addEventListener("click", () => {
-        isPaused = !isPaused;
-        btnPlayPause.textContent = isPaused ? "▶ Continuar" : "⏸ Pausar";
-        if (!isPaused && stepResolver) {
-            const resolve = stepResolver;
-            stepResolver = null;
-            resolve();
-        }
-    });
-
-    btnStep.addEventListener("click", () => {
-        if (stepResolver) {
-            const resolve = stepResolver;
-            stepResolver = null;
-            resolve();
-        }
-    });
-
-    // INICIALIZAÇÃO
-    criarArvoreInicial();
-
-    // EVENTOS DOS BOTÕES
+    // MODO LIVRE
     btnInsert.addEventListener("click", async () => {
         const val = parseInt(inputVal.value);
-        if (isNaN(val)) return alert("Digite um número.");
+        if (isNaN(val)) return speak("Ei, digite um número primeiro!");
         inputVal.value = "";
-        desabilitar(true);
-        simStatus.textContent = `Inserindo ${val}...`;
-        await animateInsert(val);
-        atualizarMetricas();
-        desabilitar(false);
+        await triggerInsert(val);
     });
 
     btnSearch.addEventListener("click", async () => {
         const val = parseInt(inputVal.value);
-        if (isNaN(val)) return;
+        if (isNaN(val)) return speak("Qual número você quer buscar?");
         inputVal.value = "";
-        desabilitar(true);
-        simStatus.textContent = `Buscando ${val}...`;
-        const encontrado = await animateSearch(val);
-        simStatus.textContent = encontrado ? `✅ ${val} encontrado!` : `❌ ${val} não existe.`;
-        desabilitar(false);
-    });
-
-    btnRemove.addEventListener("click", async () => {
-        const val = parseInt(inputVal.value);
-        if (isNaN(val)) return;
-        inputVal.value = "";
-        desabilitar(true);
-        simStatus.textContent = `Removendo ${val}...`;
-        
-        const existe = await animateSearch(val);
-        if (existe) {
-            root = removeNode(root, val);
-            recalcularLayoutE_Renderizar();
-            simStatus.textContent = `Nó ${val} removido e árvore reestruturada!`;
-        } else {
-            simStatus.textContent = `Nó ${val} não encontrado para remoção.`;
-        }
-        atualizarMetricas();
-        desabilitar(false);
-    });
-
-    btnRandom.addEventListener("click", () => {
-        root = null;
-        const vals = [50, 30, 70, 20, 40, 60, 80, 10, 25, 35, 45, 65, 75, 85].sort(() => Math.random() - 0.5);
-        for (let i = 0; i < 7; i++) root = insertNode(root, vals[i]);
-        recalcularLayoutE_Renderizar();
-        atualizarMetricas();
-        limparConsole();
-        simStatus.textContent = "Árvore Aleatória gerada!";
+        await triggerSearch(val);
     });
 
     btnClear.addEventListener("click", () => {
-        root = null;
-        recalcularLayoutE_Renderizar();
-        atualizarMetricas();
-        limparConsole();
-        simStatus.textContent = "Árvore Limpa.";
+        root = null; totalComparisons = 0; compBox.textContent = "0";
+        recalcularLayoutE_Renderizar(); resetCamera();
+        speak("BOOM! Tudo limpo. Vamos começar de novo!");
     });
 
-    // PERCURSOS
-    document.querySelectorAll(".btn-traversal").forEach(btn => {
-        btn.addEventListener("click", async () => {
-            const tipo = btn.dataset.traversal;
-            desabilitar(true);
-            btnPlayPause.disabled = false;
-            btnStep.disabled = false;
-            
-            limparConsole();
-            document.querySelectorAll(".btn-traversal").forEach(b => b.classList.remove("active-traversal"));
-            btn.classList.add("active-traversal");
-            
-            simStatus.textContent = `Executando ${btn.querySelector('span:last-child').textContent}...`;
-            const output = [];
-            
-            if (tipo === "preorder") await animatePreOrder(root, output);
-            else if (tipo === "inorder") await animateInOrder(root, output);
-            else if (tipo === "postorder") await animatePostOrder(root, output);
-            
-            simStatus.textContent = `Percurso concluído!`;
-            desabilitar(false);
-            btnPlayPause.disabled = true;
-            btnStep.disabled = true;
-            btnPlayPause.textContent = "⏸ Pausar";
-            isPaused = false;
-        });
+    // CENÁRIOS
+    btnScenRandom.addEventListener("click", () => {
+        const vals = []; while(vals.length < 10) { let v = Math.floor(Math.random()*90)+10; if(!vals.includes(v)) vals.push(v); }
+        runScenario(vals, "Construindo uma árvore aleatória de 10 nós! Sente e assista o show!");
+    });
+    
+    btnScenWorst.addEventListener("click", () => {
+        runScenario([10, 20, 30, 40, 50, 60], "Veja o Pior Caso! Inserir em ordem crescente transforma a árvore em uma linguiça (Lista Encadeada).");
     });
 
-    // FUNÇÕES AUXILIARES DA ANIMAÇÃO
-    function sleep() {
-        return new Promise(resolve => {
-            if (isPaused) stepResolver = resolve;
-            else setTimeout(resolve, animationSpeed);
-        });
-    }
+    btnScenBest.addEventListener("click", () => {
+        runScenario([50, 25, 75, 10, 30, 60, 90], "Caso Ideal! Inserindo na ordem certa, a árvore cresce balanceada e bonita!");
+    });
 
-    function desabilitar(st) {
-        [btnInsert, btnSearch, btnRemove, btnRandom, btnClear].forEach(b => b.disabled = st);
-        document.querySelectorAll(".btn-traversal").forEach(b => b.disabled = st);
-    }
-
-    function limparConsole() {
-        consoleBox.textContent = "[ ]";
-        callStackView.innerHTML = `<div class="stack-empty">Ocioso...</div>`;
-    }
-
-    function criarArvoreInicial() {
-        [50, 30, 70, 20, 40, 60, 80].forEach(v => root = insertNode(root, v));
-        recalcularLayoutE_Renderizar();
-        atualizarMetricas();
-    }
-
-    // ALGORITMOS PUROS (Sem delay, usados para setup e remoção final)
-    function insertNode(node, val) {
-        if (node === null) return new Node(val);
-        if (val < node.valor) node.esquerda = insertNode(node.esquerda, val);
-        else if (val > node.valor) node.direita = insertNode(node.direita, val);
-        return node;
-    }
-
-    function removeNode(node, val) {
-        if (node === null) return null;
-        if (val < node.valor) node.esquerda = removeNode(node.esquerda, val);
-        else if (val > node.valor) node.direita = removeNode(node.direita, val);
-        else {
-            if (!node.esquerda) return node.direita;
-            if (!node.direita) return node.esquerda;
-            let temp = node.direita;
-            while (temp.esquerda) temp = temp.esquerda;
-            node.valor = temp.valor;
-            node.direita = removeNode(node.direita, temp.valor);
+    async function runScenario(values, introText) {
+        if(isScenarioRunning) return;
+        lockUI(true);
+        root = null; totalComparisons = 0; compBox.textContent = "0";
+        recalcularLayoutE_Renderizar(); resetCamera();
+        
+        speak(introText);
+        await sleep(2000);
+        
+        for(let v of values) {
+            await triggerInsert(v, true);
+            await sleep(1000);
         }
-        return node;
+        
+        speak("Cenário concluído! Incrível, não?");
+        lockUI(false);
     }
 
-    // ANIMAÇÕES
-    async function animateInsert(val) {
-        limparConsole();
-        pushCallStack(`inserir(raiz, ${val})`);
+    function lockUI(state) {
+        isScenarioRunning = state;
+        [btnInsert, btnSearch, btnClear, btnScenRandom, btnScenWorst, btnScenBest].forEach(b => b.disabled = state);
+    }
+
+    function speak(text) {
+        narrator.textContent = text;
+        narrator.parentElement.style.animation = "none";
+        setTimeout(() => narrator.parentElement.style.animation = "float 3s infinite", 50);
+    }
+    
+    function addComp() {
+        totalComparisons++;
+        compBox.textContent = totalComparisons;
+        compBox.style.transform = "scale(1.5)";
+        compBox.style.color = "var(--rose)";
+        setTimeout(() => { compBox.style.transform = "scale(1)"; compBox.style.color = "white"; }, 300);
+    }
+
+    function sleep(ms) { return new Promise(r => setTimeout(r, ms || animationSpeed)); }
+
+    async function triggerInsert(val, isAuto=false) {
+        if(!isAuto) lockUI(true);
         
         if (root === null) {
+            speak(`A árvore está vazia. O número ${val} será a nossa Raiz!`);
             await sleep();
             root = new Node(val);
-            recalcularLayoutE_Renderizar();
-            highlightNode(root.id, "highlighted");
-            popCallStack();
+            recalcularLayoutE_Renderizar(false);
+            
+            // Pop Anim
+            const nG = document.getElementById(`node-g-${root.id}`);
+            nG.classList.add("bouncy");
+            
+            if(!isAuto) lockUI(false);
             return;
         }
 
         let curr = root;
         let parent = null;
 
+        speak(`Vamos procurar um lugar para o ${val}...`);
+        await sleep();
+
         while (curr !== null) {
             highlightNode(curr.id, "active");
-            await sleep();
+            addComp();
+            
             if (val === curr.valor) {
+                speak(`Vish, o número ${val} já existe! Não vamos fazer nada.`);
                 highlightNode(curr.id, "target");
                 await sleep();
-                while(callStackView.children.length > 0) popCallStack();
-                renderSVG(); return;
+                renderSVG(); 
+                if(!isAuto) lockUI(false);
+                return;
             }
+            
             parent = curr;
             if (val < curr.valor) {
-                pushCallStack(`inserir(raiz->esquerda, ${val})`);
+                speak(`Opa, ${val} é menor que ${curr.valor}. Indo para a ESQUERDA!`);
+                await sleep();
                 curr = curr.esquerda;
             } else {
-                pushCallStack(`inserir(raiz->direita, ${val})`);
+                speak(`Legal, ${val} é maior que ${curr.valor}. Indo para a DIREITA!`);
+                await sleep();
                 curr = curr.direita;
             }
+            if (curr) highlightNode(parent.id, ""); // remove glow do anterior
         }
 
         const novo = new Node(val);
         if (val < parent.valor) parent.esquerda = novo;
         else parent.direita = novo;
 
-        // V2: Renderiza SVG sem aresta inicialmente, depois anima aresta
+        speak(`Chegamos no fim da linha! Plantando o ${val} aqui!`);
         recalcularLayoutE_Renderizar(false);
+        
         const edgeId = `edge-${parent.id}-${novo.id}`;
-        animarAresta(edgeId); // Anima a linha sendo desenhada!
+        animarAresta(edgeId);
         
-        highlightNode(novo.id, "highlighted");
+        const novoG = document.getElementById(`node-g-${novo.id}`);
+        if(novoG) novoG.classList.add("bouncy");
+        
         await sleep();
-        
-        while(callStackView.children.length > 0) popCallStack();
         renderSVG();
+        if(!isAuto) lockUI(false);
     }
 
-    async function animateSearch(val) {
-        limparConsole();
+    async function triggerSearch(val) {
+        lockUI(true);
+        speak(`Iniciando a busca pelo número ${val}...`);
         let curr = root;
-        pushCallStack(`buscar(raiz, ${val})`);
-        
+        await sleep();
+
         while (curr !== null) {
             highlightNode(curr.id, "active");
-            await sleep();
+            addComp();
+            
             if (curr.valor === val) {
-                highlightNode(curr.id, "highlighted");
-                while(callStackView.children.length > 0) popCallStack();
-                return true;
+                speak(`🎉 ACHEI! O número ${val} está bem aqui!`);
+                highlightNode(curr.id, "target");
+                await sleep(2000);
+                renderSVG();
+                lockUI(false);
+                return;
             }
+            
             if (val < curr.valor) {
-                pushCallStack(`buscar(raiz->esquerda, ${val})`);
+                speak(`${val} é menor que ${curr.valor}. Olhando à ESQUERDA...`);
+                await sleep();
                 curr = curr.esquerda;
             } else {
-                pushCallStack(`buscar(raiz->direita, ${val})`);
+                speak(`${val} é maior que ${curr.valor}. Olhando à DIREITA...`);
+                await sleep();
                 curr = curr.direita;
             }
         }
-        while(callStackView.children.length > 0) popCallStack();
-        return false;
-    }
-
-    async function animatePreOrder(node, output) {
-        if (!node) { pushCallStack("NULL"); await sleep(); popCallStack(); return; }
-        pushCallStack(`PréOrdem(${node.valor})`);
-        highlightNode(node.id, "active");
         
-        output.push(node.valor);
-        consoleBox.textContent = "[ " + output.join(", ") + " ]";
-        await sleep();
-        highlightNode(node.id, "visited");
-
-        await animatePreOrder(node.esquerda, output);
-        await animatePreOrder(node.direita, output);
-        popCallStack();
-    }
-
-    async function animateInOrder(node, output) {
-        if (!node) { pushCallStack("NULL"); await sleep(); popCallStack(); return; }
-        pushCallStack(`EmOrdem(${node.valor})`);
-        highlightNode(node.id, "active");
-        await sleep();
-        
-        await animateInOrder(node.esquerda, output);
-        
-        highlightNode(node.id, "active");
-        output.push(node.valor);
-        consoleBox.textContent = "[ " + output.join(", ") + " ]";
-        await sleep();
-        highlightNode(node.id, "visited");
-
-        await animateInOrder(node.direita, output);
-        popCallStack();
-    }
-
-    async function animatePostOrder(node, output) {
-        if (!node) { pushCallStack("NULL"); await sleep(); popCallStack(); return; }
-        pushCallStack(`PósOrdem(${node.valor})`);
-        highlightNode(node.id, "active");
-        await sleep();
-        
-        await animatePostOrder(node.esquerda, output);
-        await animatePostOrder(node.direita, output);
-
-        highlightNode(node.id, "active");
-        output.push(node.valor);
-        consoleBox.textContent = "[ " + output.join(", ") + " ]";
-        await sleep();
-        highlightNode(node.id, "visited");
-        popCallStack();
-    }
-
-    // UI DA ANIMAÇÃO
-    function pushCallStack(callStr) {
-        if(callStackView.querySelector(".stack-empty")) callStackView.innerHTML = "";
-        const active = callStackView.querySelector(".active");
-        if(active) active.classList.remove("active");
-
-        const frame = document.createElement("div");
-        frame.className = "stack-frame active";
-        frame.textContent = callStr;
-        callStackView.appendChild(frame);
-        callStackView.scrollTop = callStackView.scrollHeight;
-    }
-
-    function popCallStack() {
-        const frames = callStackView.querySelectorAll(".stack-frame");
-        if (frames.length > 0) {
-            frames[frames.length - 1].remove();
-            const nf = callStackView.querySelectorAll(".stack-frame");
-            if (nf.length > 0) nf[nf.length - 1].classList.add("active");
-            else callStackView.innerHTML = `<div class="stack-empty">Ocioso...</div>`;
-        }
+        speak(`😔 Chegamos no chão (NULL) e não encontramos o ${val}. Ele não está na árvore!`);
+        await sleep(2000);
+        renderSVG();
+        lockUI(false);
     }
 
     function highlightNode(id, cls) {
         const nodeG = document.getElementById(`node-g-${id}`);
         if(nodeG) {
-            nodeG.classList.remove("active", "visited", "highlighted", "target");
+            nodeG.classList.remove("active", "target");
             if(cls) nodeG.classList.add(cls);
         }
     }
 
-    // RENDERIZAÇÃO SVG
     function recalcularLayoutE_Renderizar() {
         if (root === null) { svgGroup.innerHTML = ""; return; }
-        
-        // Largura base muito maior permite árvores enormes (o pan cuida da tela)
-        const baseX = 400; 
-        const initialY = 50;
-        const yGap = 85;
-
+        const baseX = 400; const initialY = 50; const yGap = 80;
         function setCoordinates(node, x, y, xOffset) {
             if (!node) return;
             node.x = x; node.y = y;
-            setCoordinates(node.esquerda, x - xOffset, y + yGap, xOffset / 1.8); // 1.8 reduz sobreposição
-            setCoordinates(node.direita, x + xOffset, y + yGap, xOffset / 1.8);
+            setCoordinates(node.esquerda, x - xOffset, y + yGap, xOffset / 1.7);
+            setCoordinates(node.direita, x + xOffset, y + yGap, xOffset / 1.7);
         }
-
         setCoordinates(root, baseX, initialY, 200);
         renderSVG();
     }
@@ -573,8 +360,7 @@ function initSimulatorV2() {
                 line.setAttribute("x2", node.esquerda.x); line.setAttribute("y2", node.esquerda.y);
                 line.setAttribute("class", "svg-edge");
                 line.id = `edge-${node.id}-${node.esquerda.id}`;
-                edgesGrp.appendChild(line);
-                draw(node.esquerda);
+                edgesGrp.appendChild(line); draw(node.esquerda);
             }
             if (node.direita) {
                 const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
@@ -582,8 +368,7 @@ function initSimulatorV2() {
                 line.setAttribute("x2", node.direita.x); line.setAttribute("y2", node.direita.y);
                 line.setAttribute("class", "svg-edge");
                 line.id = `edge-${node.id}-${node.direita.id}`;
-                edgesGrp.appendChild(line);
-                draw(node.direita);
+                edgesGrp.appendChild(line); draw(node.direita);
             }
 
             const nG = document.createElementNS("http://www.w3.org/2000/svg", "g");
@@ -593,7 +378,7 @@ function initSimulatorV2() {
 
             const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
             circle.setAttribute("cx", node.x); circle.setAttribute("cy", node.y);
-            circle.setAttribute("r", 22);
+            circle.setAttribute("r", 25);
             circle.setAttribute("class", "svg-node-circle");
             
             const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
@@ -613,32 +398,19 @@ function initSimulatorV2() {
     function animarAresta(idAresta) {
         const line = document.getElementById(idAresta);
         if(line) {
-            const x1 = parseFloat(line.getAttribute("x1"));
-            const y1 = parseFloat(line.getAttribute("y1"));
-            const x2 = parseFloat(line.getAttribute("x2"));
-            const y2 = parseFloat(line.getAttribute("y2"));
+            const x1 = parseFloat(line.getAttribute("x1")), y1 = parseFloat(line.getAttribute("y1"));
+            const x2 = parseFloat(line.getAttribute("x2")), y2 = parseFloat(line.getAttribute("y2"));
             const length = Math.hypot(x2 - x1, y2 - y1);
-            line.style.strokeDasharray = length;
-            line.style.strokeDashoffset = length;
-            line.classList.add("drawn-anim"); // CSS cuida da animação até 0
+            line.style.strokeDasharray = length; line.style.strokeDashoffset = length;
+            line.classList.add("drawn-anim"); 
         }
     }
-
-    function atualizarMetricas() {
-        document.getElementById("stat-count").textContent = countN(root);
-        document.getElementById("stat-height").textContent = getH(root);
-        let min = root; while(min && min.esquerda) min = min.esquerda;
-        document.getElementById("stat-min").textContent = min ? min.valor : "-";
-    }
-
-    function countN(n) { return n ? 1 + countN(n.esquerda) + countN(n.direita) : 0; }
-    function getH(n) { return n ? 1 + Math.max(getH(n.esquerda), getH(n.direita)) : -1; }
 }
 
 /* ====================================================
-   4. BIBLIOTECA C INTERATIVA (PRISM JS V2)
+   CÓDIGO C (PRISM JS) - IGUAL A V2, MAS CORES V3 NO CSS
    ==================================================== */
-const C_CODES_V2 = {
+const C_CODES_V3 = {
     struct: {
         filename: "arvore.h (Definição de Nó)",
         code: `typedef struct No {
@@ -646,63 +418,45 @@ const C_CODES_V2 = {
     struct No* esquerda;
     struct No* direita;
 } No;`,
-        exps: { 0: "Define um novo tipo 'No' para a árvore.", 1: "Guarda o inteiro (data).", 2: "Ponteiro para a subárvore esquerda.", 3: "Ponteiro para a subárvore direita." }
+        exps: { 0: "Define a estrutura 'No'.", 1: "O número que fica na gaveta.", 2: "Ponteiro (chave) da gaveta da esquerda.", 3: "Ponteiro (chave) da gaveta da direita." }
     },
     insert: {
         filename: "arvore.c (Inserção)",
         code: `No* inserir(No* raiz, int valor) {
-    if (raiz == NULL) {
-        return criarNo(valor);
-    }
-    if (valor < raiz->valor) {
+    if (raiz == NULL) return criarNo(valor);
+    if (valor < raiz->valor) 
         raiz->esquerda = inserir(raiz->esquerda, valor);
-    } else if (valor > raiz->valor) {
+    else if (valor > raiz->valor) 
         raiz->direita = inserir(raiz->direita, valor);
-    }
     return raiz;
 }`,
-        exps: { 1: "Caso base: árvore vazia, aloca nó.", 5: "Atualiza filho esquerdo após recursão.", 7: "Atualiza filho direito após recursão.", 9: "Retorna ponteiro atualizado." }
-    },
-    search: {
-        filename: "arvore.c (Busca O(log N))",
-        code: `No* buscar(No* raiz, int valor) {
-    if (raiz == NULL || raiz->valor == valor)
-        return raiz;
-        
-    if (valor < raiz->valor)
-        return buscar(raiz->esquerda, valor);
-        
-    return buscar(raiz->direita, valor);
-}`,
-        exps: { 1: "Se for NULL ou encontrar o valor, retorna o nó.", 4: "Se menor, busca à esquerda.", 7: "Se maior, busca à direita." }
+        exps: { 1: "Se não tiver gaveta aqui, cria uma nova!", 3: "Se menor, manda a missão pra esquerda.", 5: "Se maior, manda a missão pra direita." }
     },
     delete: {
-        filename: "arvore.c (Remoção: Os 3 Casos)",
-        code: `No* remover(No* raiz, int valor) {
-    if (!raiz) return raiz;
+        filename: "arvore.c (Remoção)",
+        code: `// Simplificado para didática básica
+No* remover(No* raiz, int valor) {
+    if (!raiz) return NULL;
     if (valor < raiz->valor) raiz->esquerda = remover(raiz->esquerda, valor);
     else if (valor > raiz->valor) raiz->direita = remover(raiz->direita, valor);
     else {
-        if (!raiz->esquerda) { No* t = raiz->direita; free(raiz); return t; }
-        if (!raiz->direita) { No* t = raiz->esquerda; free(raiz); return t; }
-        No* temp = findMin(raiz->direita);
-        raiz->valor = temp->valor;
-        raiz->direita = remover(raiz->direita, temp->valor);
+        // Encontrou! Agora trata os casos 1, 2 e 3...
+        // ... (Para ver os 3 casos, olhe o código fonte completo!)
     }
     return raiz;
 }`,
-        exps: { 5: "Caso 1/2: Sem filho à esquerda, retorna o direito.", 6: "Caso 2: Sem filho direito, retorna o esquerdo.", 7: "Caso 3: Com 2 filhos! Acha o menor da direita.", 8: "Substitui o valor.", 9: "Remove o nó duplicado da direita." }
+        exps: { 2: "Não encontrou.", 3: "Busca na esquerda pra remover.", 4: "Busca na direita pra remover.", 6: "Aqui é onde a mágica de re-ligar ponteiros acontece!" }
     },
     traversals: {
-        filename: "arvore.c (Percursos Recursivos)",
-        code: `void preOrdem(No* raiz) {
+        filename: "arvore.c (Percursos)",
+        code: `void exibirOrdemCrescente(No* raiz) {
     if (raiz) {
+        exibirOrdemCrescente(raiz->esquerda);
         printf("%d ", raiz->valor);
-        preOrdem(raiz->esquerda);
-        preOrdem(raiz->direita);
+        exibirOrdemCrescente(raiz->direita);
     }
 }`,
-        exps: { 2: "Visita RAIZ primeiro.", 3: "Desce ESQUERDA.", 4: "Desce DIREITA." }
+        exps: { 2: "Desce tudo pela esquerda primeiro (os menores).", 3: "Imprime o valor atual.", 4: "Depois explora a direita (os maiores)." }
     }
 };
 
@@ -712,50 +466,31 @@ function initCodeViewerV2() {
     const expBox = document.getElementById("explanation-box");
     const filename = document.getElementById("code-filename-lbl");
 
-    let activeKey = "struct";
-    renderPrismCode("struct");
+    let activeKey = "struct"; renderPrismCode("struct");
 
     btns.forEach(btn => {
         btn.addEventListener("click", () => {
             btns.forEach(b => b.classList.remove("active"));
             btn.classList.add("active");
-            activeKey = btn.dataset.code;
-            renderPrismCode(activeKey);
+            activeKey = btn.dataset.code; renderPrismCode(activeKey);
         });
     });
 
-    // Copy handler
-    document.getElementById("btn-copy-code").addEventListener("click", function() {
-        navigator.clipboard.writeText(C_CODES_V2[activeKey].code);
-        this.textContent = "✅ Copiado!";
-        setTimeout(() => this.textContent = "📋 Copiar", 2000);
-    });
-
     function renderPrismCode(key) {
-        const item = C_CODES_V2[key];
+        const item = C_CODES_V3[key];
         filename.textContent = item.filename;
-        
-        // Reseta o conteúdo
         codeBlock.innerHTML = item.code;
-        
-        // Dispara o Prism para realçar
-        if (window.Prism) {
-            Prism.highlightElement(codeBlock);
-        }
+        if (window.Prism) Prism.highlightElement(codeBlock);
 
-        // Adiciona a camada interativa por cima
         const parentPre = codeBlock.parentElement;
-        
-        // Remove camada antiga se houver
         const oldLayer = parentPre.querySelector(".prism-interactive-layer");
         if(oldLayer) oldLayer.remove();
 
         const layer = document.createElement("div");
         layer.className = "prism-interactive-layer";
         
-        // Pega total de linhas reais do código original
         const linesCount = item.code.split('\n').length;
-        const lineHeight = 21; // Altura aproximada do Prism line-height
+        const lineHeight = 24; // Ajustado no CSS V3
 
         for(let i=0; i<linesCount; i++) {
             const overlay = document.createElement("div");
@@ -769,7 +504,6 @@ function initCodeViewerV2() {
             }
             layer.appendChild(overlay);
         }
-
         parentPre.style.position = "relative";
         parentPre.appendChild(layer);
         hideExp();
@@ -777,50 +511,11 @@ function initCodeViewerV2() {
 
     function showExp(line, text) {
         expBox.classList.add("active-exp");
-        expBox.innerHTML = `<div class="exp-title">Linha ${line + 1}</div><div class="exp-desc">${text}</div>`;
+        expBox.innerHTML = `<div class="exp-title">Atenção na linha ${line + 1}:</div><div class="exp-desc">${text}</div>`;
     }
 
     function hideExp() {
         expBox.classList.remove("active-exp");
-        expBox.innerHTML = `<div class="exp-placeholder"><span class="exp-icon">🔍</span><p>Explore o código com o mouse.</p></div>`;
+        expBox.innerHTML = `<div class="exp-placeholder"><span class="exp-icon">👉</span><p>Passe o mouse pelo código!</p></div>`;
     }
-}
-
-/* ====================================================
-   5. QUIZ (Simplificado e Reutilizado)
-   ==================================================== */
-function initQuiz() {
-    // Código idêntico para a V2 pois atende perfeitamente ao formato.
-    const qNum = document.getElementById("quiz-q-num");
-    const optionsContainer = document.getElementById("quiz-options-container");
-    const btnSubmit = document.getElementById("btn-submit-answer");
-    
-    // Configura 1 pergunta demonstrativa por brevidade
-    optionsContainer.innerHTML = `
-        <div class="quiz-option"><span class="option-letter">A</span> A raiz é desenhada no final.</div>
-        <div class="quiz-option"><span class="option-letter">B</span> O filho esquerdo recebe valores menores.</div>
-    `;
-    
-    // Interatividade simulada de clique
-    const opts = optionsContainer.querySelectorAll(".quiz-option");
-    opts.forEach(o => {
-        o.addEventListener("click", () => {
-            opts.forEach(op => op.classList.remove("selected"));
-            o.classList.add("selected");
-            btnSubmit.disabled = false;
-        });
-    });
-
-    btnSubmit.addEventListener("click", () => {
-        const sel = optionsContainer.querySelector(".selected");
-        if(sel) {
-            sel.classList.add("correct");
-            document.getElementById("quiz-feedback-card").style.borderColor = "var(--emerald)";
-            document.getElementById("quiz-feedback-content").innerHTML = `
-                <div class="feedback-title success-feedback">Correto!</div>
-                <div class="feedback-body">A propriedade primária da BST é ter valores menores à esquerda e maiores à direita.</div>
-            `;
-            btnSubmit.style.display = "none";
-        }
-    });
 }
