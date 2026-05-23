@@ -49,6 +49,38 @@
             
             <!-- TAB 1: CONCEITOS E MEMÓRIA HEAP -->
             <section id="tab-teoria" class="tab-pane">
+                <!-- Seção Introdutória: O que é uma Árvore -->
+                <div class="card glass-panel glow-effect" style="margin-bottom: 20px;">
+                    <h2>🌳 O que é uma Árvore e por que usá-la?</h2>
+                    <p class="intro-text">
+                        Enquanto uma <strong>Lista</strong> ou um <strong>Vetor (Array)</strong> organiza dados em linha reta (um após o outro), uma <strong>Árvore</strong> organiza os dados de forma <strong>hierárquica</strong> (como o organograma de uma empresa ou sua árvore genealógica).
+                    </p>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
+                        <div class="explanation-step" style="margin-bottom: 0;">
+                            <div class="step-num">🎯</div>
+                            <div class="step-content">
+                                <h3>O Propósito da Árvore Binária de Busca (BST)</h3>
+                                <p style="font-size: 0.95rem;">
+                                    <strong>Busca Super Rápida!</strong> Se você tem 1 milhão de nomes e precisa achar um, numa lista você teria que checar 1 por 1 (O(N)). Na BST, cada vez que você avança um passo, você <strong>descarta metade de todos os nomes restantes!</strong> (O(log N)). Em no máximo 20 passos, você acha qualquer pessoa no meio de 1 milhão!
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="explanation-step" style="margin-bottom: 0; border-left-color: var(--rose);">
+                            <div class="step-num" style="background: var(--rose);">🚀</div>
+                            <div class="step-content">
+                                <h3>Casos de Uso na Vida Real</h3>
+                                <ul class="memory-parts-list" style="margin-top: 5px;">
+                                    <li><strong class="color-left">Bancos de Dados:</strong> O índice do MySQL usa Árvores (B-Tree) para buscas ultra-rápidas.</li>
+                                    <li><strong class="color-data">Sistemas de Arquivos:</strong> As pastas do seu Windows funcionam exatamente como uma árvore.</li>
+                                    <li><strong class="color-right">Inteligência Artificial:</strong> Árvores de Decisão para Machine Learning e xadrez.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="grid-2col">
                     <div class="card glass-panel glow-effect panel-theory">
                         <h2>Como a Árvore nasce no C?</h2>
