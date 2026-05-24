@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AlgoPlay - O Universo das Estruturas de Dados</title>
+    
+    <!-- Meta tags genéricas para SEO / Preview do Domínio -->
+    <meta name="description" content="Aprenda estruturas de dados e algoritmos de forma visual, iterativa e lúdica. O guia definitivo em C.">
+    <meta property="og:title" content="AlgoPlay">
+    <meta property="og:description" content="Aprenda estruturas de dados brincando com simuladores ultra-realistas.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css">
+    
+    <style>
+        /* Estilos exclusivos da Landing Page */
+        .hero-section {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; padding: 80px 20px;
+            background: radial-gradient(circle at top, rgba(136, 57, 239, 0.15) 0%, transparent 60%);
+        }
+        .hero-title { font-size: 4.5rem; font-weight: 900; line-height: 1.1; margin-bottom: 20px; letter-spacing: -2px; }
+        .hero-title .highlight { color: var(--purple); text-shadow: 0 0 20px rgba(136, 57, 239, 0.5); }
+        .hero-subtitle { font-size: 1.4rem; color: var(--text-secondary); max-width: 600px; margin: 0 auto 40px; }
+        
+        .structs-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px;
+            padding: 0 40px 80px; max-width: 1200px; margin: 0 auto;
+        }
+        
+        .struct-card {
+            display: flex; flex-direction: column; text-decoration: none;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s;
+            cursor: pointer;
+        }
+        .struct-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+        .struct-card.coming-soon { opacity: 0.6; cursor: not-allowed; }
+        .struct-card.coming-soon:hover { transform: none; box-shadow: var(--glass-shadow); }
+        
+        .card-icon { font-size: 4rem; text-align: center; margin: 20px 0; animation: float 4s infinite; }
+        .card-title { font-size: 1.5rem; font-weight: 800; color: white; text-align: center; margin-bottom: 10px; }
+        .card-desc { font-size: 1rem; color: var(--text-secondary); text-align: center; line-height: 1.5; padding: 0 15px 20px; }
+        .card-badge { align-self: center; margin-bottom: 20px; background: rgba(255,255,255,0.1); padding: 5px 15px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; }
+        
+        .badge-active { background: var(--emerald); color: #000; }
+        .badge-soon { background: var(--text-muted); color: white; }
+    </style>
+</head>
+<body>
+    
+    <header style="padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color);">
+        <div style="font-size: 1.5rem; font-weight: 900; letter-spacing: -1px; color: white;">
+            Algo<span style="color: var(--cyan);">Play</span>
+        </div>
+        <div style="font-size: 0.9rem; color: var(--text-muted); font-weight: 600;">
+            v1.0.0
+        </div>
+    </header>
+
+    <main>
+        <section class="hero-section">
+            <h1 class="hero-title">Domine Código.<br>Sem <span class="highlight">Dor de Cabeça</span>.</h1>
+            <p class="hero-subtitle">
+                O único lugar onde ponteiros não dão medo. Assista, interaja e entenda o coração da computação com simuladores visuais em tempo real.
+            </p>
+            <a href="#catalogo" class="btn btn-primary" style="font-size: 1.2rem; padding: 15px 30px; border-radius: 50px;">
+                Explorar Estruturas 👇
+            </a>
+        </section>
+
+        <section id="catalogo" class="structs-grid">
+            
+            <!-- Árvore Binária (Ativo) -->
+            <a href="arvore-binaria.html" class="struct-card glass-panel glow-effect" style="border-color: var(--emerald);">
+                <div class="card-icon">🌳</div>
+                <h3 class="card-title">Árvore Binária de Busca</h3>
+                <p class="card-desc">Descubra a mágica do O(log N). Veja nós serem alocados, ponteiros se ligando e o poder de buscas ultra-rápidas.</p>
+                <div class="card-badge badge-active">🟢 DISPONÍVEL</div>
+            </a>
+
+            <!-- Lista Encadeada -->
+            <a href="lista-encadeada.html" class="struct-card glass-panel glow-effect" style="border-color: var(--blue);">
+                <div class="card-icon">🔗</div>
+                <h3 class="card-title">Lista Encadeada</h3>
+                <p class="card-desc">O trem do mundo da programação. Descubra como amarrar um vagão no outro usando ponteiros simples.</p>
+                <div class="card-badge badge-active">🟢 DISPONÍVEL</div>
+            </a>
+
+            <!-- Pilha (Stack) -->
+            <a href="pilha.html" class="struct-card glass-panel glow-effect" style="border-color: var(--rose);">
+                <div class="card-icon">🥞</div>
+                <h3 class="card-title">Pilha (Stack)</h3>
+                <p class="card-desc">LIFO: O último a entrar é o primeiro a sair. Entenda como o seu navegador gerencia o histórico e o famoso "Desfazer".</p>
+                <div class="card-badge badge-active">🟢 DISPONÍVEL</div>
+            </a>
+            
+            <!-- Fila (Queue) -->
+            <a href="fila.html" class="struct-card glass-panel glow-effect" style="border-color: var(--orange);">
+                <div class="card-icon">🚶</div>
+                <h3 class="card-title">Fila (Queue)</h3>
+                <p class="card-desc">FIFO: O primeiro a entrar é o primeiro a sair. Veja como servidores web organizam milhares de requisições justas.</p>
+                <div class="card-badge badge-active">🟢 DISPONÍVEL</div>
+            </a>
+
+        </section>
+    </main>
+
+    <footer style="text-align: center; padding: 40px; color: var(--text-muted); border-top: 1px solid var(--border-color);">
+        <p>Criado com 💜 por um educador, para educadores e alunos.</p>
+        <p style="font-size: 0.8rem; margin-top: 10px;">AlgoPlay &copy; 2026</p>
+    </footer>
+
+    <!-- Glow Effect Script Genérico -->
+    <script>
+        const cards = document.querySelectorAll(".glow-effect");
+        document.addEventListener("mousemove", (e) => {
+            cards.forEach((card) => {
+                const rect = card.getBoundingClientRect();
+                card.style.setProperty("--mouse-x", `${e.clientX - rect.left}px`);
+                card.style.setProperty("--mouse-y", `${e.clientY - rect.top}px`);
+            });
+        });
+    </script>
+</body>
+</html>
