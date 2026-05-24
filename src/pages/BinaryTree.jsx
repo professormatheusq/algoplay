@@ -55,14 +55,14 @@ export default function BinaryTree() {
     const traverse = (node, x, y, xOffset) => {
         if(!node) return;
         n.push({ id: node.id, val: node.val, x, y, isRoot: node === rootObj });
-        m.push({ id: node.id, addr: node.addr, val: node.val, extra: \`Esq: \${node.left ? node.left.addr : 'NULL'} | Dir: \${node.right ? node.right.addr : 'NULL'}\`, varName: node === rootObj ? 'Raiz' : '' });
+        m.push({ id: node.id, addr: node.addr, val: node.val, extra: `Esq: ${node.left ? node.left.addr : 'NULL'} | Dir: ${node.right ? node.right.addr : 'NULL'}`, varName: node === rootObj ? 'Raiz' : '' });
         
         if(node.left) {
-            e.push({ id: \`e-\${node.id}-\${node.left.id}\`, x1: x, y1: y, x2: x - xOffset, y2: y + 80 });
+            e.push({ id: `e-${node.id}-${node.left.id}`, x1: x, y1: y, x2: x - xOffset, y2: y + 80 });
             traverse(node.left, x - xOffset, y + 80, xOffset / 1.7);
         }
         if(node.right) {
-            e.push({ id: \`e-\${node.id}-\${node.right.id}\`, x1: x, y1: y, x2: x + xOffset, y2: y + 80 });
+            e.push({ id: `e-${node.id}-${node.right.id}`, x1: x, y1: y, x2: x + xOffset, y2: y + 80 });
             traverse(node.right, x + xOffset, y + 80, xOffset / 1.7);
         }
     };
@@ -85,7 +85,7 @@ export default function BinaryTree() {
     setInputValue('');
     
     if(!treeRoot.current) {
-        setNarratorMsg(\`A árvore está vazia. O número \${val} será a nossa Raiz!\`);
+        setNarratorMsg(`A árvore está vazia. O número ${val} será a nossa Raiz!`);
         await sleep(800);
         treeRoot.current = { id: Math.random().toString(36).substr(2, 9), addr: generateAddress(), val, left: null, right: null };
         calculateLayout(treeRoot.current);
@@ -98,7 +98,7 @@ export default function BinaryTree() {
     let parent = null;
     let newSteps = steps;
 
-    setNarratorMsg(\`Vamos procurar um lugar para o \${val}...\`);
+    setNarratorMsg(`Vamos procurar um lugar para o ${val}...`);
     await sleep(800);
 
     while(curr !== null) {
@@ -106,7 +106,7 @@ export default function BinaryTree() {
         newSteps++; setSteps(newSteps);
         
         if(val === curr.val) {
-            setNarratorMsg(\`Vish, o número \${val} já existe! Não vamos fazer nada.\`);
+            setNarratorMsg(`Vish, o número ${val} já existe! Não vamos fazer nada.`);
             setTargetNodeId(curr.id);
             await sleep(1500);
             setActiveNodeId(null); setTargetNodeId(null);
@@ -116,11 +116,11 @@ export default function BinaryTree() {
 
         parent = curr;
         if(val < curr.val) {
-            setNarratorMsg(\`Opa, \${val} é menor que \${curr.val}. Indo para a ESQUERDA!\`);
+            setNarratorMsg(`Opa, ${val} é menor que ${curr.val}. Indo para a ESQUERDA!`);
             await sleep(800);
             curr = curr.left;
         } else {
-            setNarratorMsg(\`Legal, \${val} é maior que \${curr.val}. Indo para a DIREITA!\`);
+            setNarratorMsg(`Legal, ${val} é maior que ${curr.val}. Indo para a DIREITA!`);
             await sleep(800);
             curr = curr.right;
         }
@@ -131,7 +131,7 @@ export default function BinaryTree() {
     else parent.right = newNode;
 
     setActiveNodeId(null);
-    setNarratorMsg(\`Chegamos no fim da linha! Plantando o \${val} aqui!\`);
+    setNarratorMsg(`Chegamos no fim da linha! Plantando o ${val} aqui!`);
     calculateLayout(treeRoot.current);
     
     await sleep(800);
@@ -144,7 +144,7 @@ export default function BinaryTree() {
       
       setIsLocked(true);
       setInputValue('');
-      setNarratorMsg(\`Iniciando a busca pelo número \${val}...\`);
+      setNarratorMsg(`Iniciando a busca pelo número ${val}...`);
       
       let curr = treeRoot.current;
       await sleep(1000);
@@ -154,7 +154,7 @@ export default function BinaryTree() {
           setSteps(prev => prev + 1);
 
           if (curr.val === val) {
-              setNarratorMsg(\`🎉 ACHEI! O número \${val} está bem aqui!\`);
+              setNarratorMsg(`🎉 ACHEI! O número ${val} está bem aqui!`);
               setTargetNodeId(curr.id);
               await sleep(2000);
               setActiveNodeId(null); setTargetNodeId(null);
@@ -163,17 +163,17 @@ export default function BinaryTree() {
           }
 
           if (val < curr.val) {
-              setNarratorMsg(\`\${val} é menor que \${curr.val}. Olhando à ESQUERDA...\`);
+              setNarratorMsg(`${val} é menor que ${curr.val}. Olhando à ESQUERDA...`);
               await sleep(800);
               curr = curr.left;
           } else {
-              setNarratorMsg(\`\${val} é maior que \${curr.val}. Olhando à DIREITA...\`);
+              setNarratorMsg(`${val} é maior que ${curr.val}. Olhando à DIREITA...`);
               await sleep(800);
               curr = curr.right;
           }
       }
 
-      setNarratorMsg(\`😔 Chegamos no chão (NULL) e não encontramos o \${val}.\`);
+      setNarratorMsg(`😔 Chegamos no chão (NULL) e não encontramos o ${val}.`);
       await sleep(2000);
       setActiveNodeId(null);
       setIsLocked(false);
@@ -240,9 +240,9 @@ export default function BinaryTree() {
           </div>
         </div>
         <nav className="nav-tabs">
-          <button className={`nav-tab \${activeTab === 'teoria' ? 'active' : ''}`} onClick={() => setActiveTab('teoria')}>🧠 O Conceito</button>
-          <button className={`nav-tab \${activeTab === 'simulador' ? 'active' : ''}`} onClick={() => setActiveTab('simulador')}>🎮 Simulador</button>
-          <button className={`nav-tab \${activeTab === 'codigo' ? 'active' : ''}`} onClick={() => setActiveTab('codigo')}>💻 Código em C</button>
+          <button className={`nav-tab ${activeTab === 'teoria' ? 'active' : ''}`} onClick={() => setActiveTab('teoria')}>🧠 O Conceito</button>
+          <button className={`nav-tab ${activeTab === 'simulador' ? 'active' : ''}`} onClick={() => setActiveTab('simulador')}>🎮 Simulador</button>
+          <button className={`nav-tab ${activeTab === 'codigo' ? 'active' : ''}`} onClick={() => setActiveTab('codigo')}>💻 Código em C</button>
         </nav>
       </header>
 
@@ -310,7 +310,7 @@ export default function BinaryTree() {
                     style={{ position: 'relative', overflow: 'hidden', cursor: isDragging.current ? 'grabbing' : 'grab' }}
                 >
                   <svg width="100%" height="100%" style={{ minHeight: '450px' }}>
-                     <g transform={\`translate(\${pan.x}, \${pan.y}) scale(\${scale})\`}>
+                     <g transform={`translate(${pan.x}, ${pan.y}) scale(${scale})`}>
                         <AnimatePresence>
                           {edges.map(edge => (
                              <motion.line
@@ -365,7 +365,7 @@ export default function BinaryTree() {
               {Object.keys(CODES_BST).map(key => (
                 <button 
                   key={key} 
-                  className={`code-select-btn \${activeCode === key ? 'active' : ''}`}
+                  className={`code-select-btn ${activeCode === key ? 'active' : ''}`}
                   onClick={() => setActiveCode(key)}
                   style={activeCode === key ? { backgroundColor: 'var(--cyan)', borderColor: 'var(--cyan)' } : {}}
                 >

@@ -44,7 +44,7 @@ export default function LinkedList() {
               id: node.id,
               addr: node.addr,
               val: node.val,
-              extra: \`Prox: \${nextNode ? nextNode.addr : 'NULL'}\`,
+              extra: `Prox: ${nextNode ? nextNode.addr : 'NULL'}`,
               varName: i === 0 ? 'Cabeça' : ''
           };
       });
@@ -56,14 +56,14 @@ export default function LinkedList() {
     if (isNaN(val)) return setNarratorMsg("Digite a carga (número)!");
     
     setIsLocked(true);
-    setNarratorMsg(\`Inserindo \${val} no final... Procurando o NULL (O(n)).\`);
+    setNarratorMsg(`Inserindo ${val} no final... Procurando o NULL (O(n)).`);
     setInputValue('');
     
     let currentSteps = 0;
     for(let i=0; i<list.length; i++) {
         await sleep(500);
         setSteps(prev => prev + 1);
-        setNarratorMsg(\`Passando pelo vagão \${list[i].val} (Endereço: \${list[i].addr})...\`);
+        setNarratorMsg(`Passando pelo vagão ${list[i].val} (Endereço: ${list[i].addr})...`);
     }
 
     await sleep(400);
@@ -74,7 +74,7 @@ export default function LinkedList() {
     setList(newList);
     updateMemoryTable(newList);
     
-    setNarratorMsg(\`Achou o fim! Vagão \${val} engatado e alocado em \${newNode.addr}.\`);
+    setNarratorMsg(`Achou o fim! Vagão ${val} engatado e alocado em ${newNode.addr}.`);
     setIsLocked(false);
   };
 
@@ -84,7 +84,7 @@ export default function LinkedList() {
     
     setIsLocked(true);
     setInputValue('');
-    setNarratorMsg(\`Inserindo \${val} no início. Direto na Cabeça (O(1)).\`);
+    setNarratorMsg(`Inserindo ${val} no início. Direto na Cabeça (O(1)).`);
     await sleep(600);
     
     setSteps(prev => prev + 1);
@@ -93,7 +93,7 @@ export default function LinkedList() {
     setList(newList);
     updateMemoryTable(newList);
     
-    setNarratorMsg(\`Pronto! A nova Cabeça agora é o \${val}.\`);
+    setNarratorMsg(`Pronto! A nova Cabeça agora é o ${val}.`);
     setIsLocked(false);
   };
 
@@ -115,9 +115,9 @@ export default function LinkedList() {
           </div>
         </div>
         <nav className="nav-tabs">
-          <button className={`nav-tab \${activeTab === 'teoria' ? 'active' : ''}`} onClick={() => setActiveTab('teoria')}>🧠 O Conceito</button>
-          <button className={`nav-tab \${activeTab === 'simulador' ? 'active' : ''}`} onClick={() => setActiveTab('simulador')}>🎮 Simulador</button>
-          <button className={`nav-tab \${activeTab === 'codigo' ? 'active' : ''}`} onClick={() => setActiveTab('codigo')}>💻 Código em C</button>
+          <button className={`nav-tab ${activeTab === 'teoria' ? 'active' : ''}`} onClick={() => setActiveTab('teoria')}>🧠 O Conceito</button>
+          <button className={`nav-tab ${activeTab === 'simulador' ? 'active' : ''}`} onClick={() => setActiveTab('simulador')}>🎮 Simulador</button>
+          <button className={`nav-tab ${activeTab === 'codigo' ? 'active' : ''}`} onClick={() => setActiveTab('codigo')}>💻 Código em C</button>
         </nav>
       </header>
 
@@ -177,7 +177,7 @@ export default function LinkedList() {
                           transition={{ type: "spring", stiffness: 200, damping: 20 }}
                           style={{
                               minWidth: '60px', height: '60px', background: 'var(--surface-color)',
-                              border: \`3px solid \${isHead ? 'var(--amber)' : 'var(--emerald)'}\`,
+                              border: `3px solid ${isHead ? 'var(--amber)' : 'var(--emerald)'}`,
                               borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
                               fontSize: '1.2rem', fontWeight: 900, color: 'white', position: 'relative', flexShrink: 0
                           }}
@@ -212,7 +212,7 @@ export default function LinkedList() {
               {Object.keys(CODES_LIST).map(key => (
                 <button 
                   key={key} 
-                  className={`code-select-btn \${activeCode === key ? 'active' : ''}`}
+                  className={`code-select-btn ${activeCode === key ? 'active' : ''}`}
                   onClick={() => setActiveCode(key)}
                   style={activeCode === key ? { backgroundColor: 'var(--emerald)', borderColor: 'var(--emerald)' } : {}}
                 >
