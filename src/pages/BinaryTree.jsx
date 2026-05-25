@@ -19,8 +19,87 @@ const CODES_BST = {
         filename: "arvore.c (Busca)",
         code: `No* buscar(No* raiz, int valor) {\n    if (raiz == NULL || raiz->valor == valor)\n        return raiz;\n    if (raiz->valor > valor)\n        return buscar(raiz->esquerda, valor);\n    return buscar(raiz->direita, valor);\n}`,
         exps: { 1: "Se chegou no chão (NULL) ou achou, retorna!", 3: "Se o valor atual é maior, o que queremos deve estar na esquerda.", 5: "Senão, só pode estar na direita." }
+    },
+    remove: {
+        filename: "arvore.c (Remoção)",
+        code: `No* remover(No* raiz, int valor) {\n    if (raiz == NULL) return NULL;\n\n    if (valor < raiz->valor)\n        raiz->esquerda = remover(raiz->esquerda, valor);\n    else if (valor > raiz->valor)\n        raiz->direita = remover(raiz->direita, valor);\n    else {\n        if (raiz->esquerda == NULL) return raiz->direita;\n        if (raiz->direita == NULL) return raiz->esquerda;\n\n        No* succ = encontrarMinimo(raiz->direita);\n        raiz->valor = succ->valor;\n        raiz->direita = remover(raiz->direita, succ->valor);\n    }\n    return raiz;\n}`,
+        exps: { 1: "Árvore vazia: nada para remover.", 4: "Busca continua pela subárvore esquerda.", 6: "Busca continua pela subárvore direita.", 8: "Aqui encontramos o nó a remover.", 9: "Caso de 0 ou 1 filho.", 12: "Caso de 2 filhos: usa sucessor em ordem." }
     }
 };
+
+const THEORY_BLOCKS = [
+    {
+        title: "1) Ideia Central de Árvore",
+        subtitle: "Dados em hierarquia, não em sequência linear.",
+        bullets: [
+            "Lista e vetor percorrem um caminho único. Árvore abre decisões em cada nível.",
+            "Cada nó pode ter filhos; em árvore binária, no máximo 2 filhos.",
+            "Em BST: tudo que está à esquerda é menor, e à direita é maior."
+        ]
+    },
+    {
+        title: "2) Vocabulário Essencial",
+        subtitle: "Termos que aparecem em prova e entrevista.",
+        bullets: [
+            "Raiz: primeiro nó da estrutura.",
+            "Pai e filho: relação direta entre nós conectados.",
+            "Folha: nó sem filhos. Altura: maior número de arestas até uma folha."
+        ]
+    },
+    {
+        title: "3) Invariante da BST",
+        subtitle: "Regra que nunca pode ser quebrada.",
+        bullets: [
+            "Para qualquer nó N: valores da esquerda < N < valores da direita.",
+            "A regra vale recursivamente para cada subárvore.",
+            "Se quebrar essa regra, busca e remoção deixam de funcionar corretamente."
+        ]
+    },
+    {
+        title: "4) Operações e Custos",
+        subtitle: "Inserção, busca e remoção têm mesmo padrão de custo.",
+        bullets: [
+            "Árvore balanceada: O(log n) para inserir, buscar e remover.",
+            "Pior caso (degradada em lista): O(n).",
+            "Percorrer todos os nós (pré, em, pós-ordem): O(n)."
+        ]
+    },
+    {
+        title: "5) Percursos (DFS)",
+        subtitle: "Mudando a ordem, muda o significado.",
+        bullets: [
+            "Pré-ordem (Raiz-Esq-Dir): útil para serializar/copiar estrutura.",
+            "Em-ordem (Esq-Raiz-Dir): em BST devolve valores ordenados.",
+            "Pós-ordem (Esq-Dir-Raiz): útil para liberar memória (free)."
+        ]
+    },
+    {
+        title: "6) Remoção em 3 Casos",
+        subtitle: "A parte mais cobrada em aula.",
+        bullets: [
+            "Caso 1: folha -> remove direto.",
+            "Caso 2: um filho -> conecta o pai diretamente ao filho.",
+            "Caso 3: dois filhos -> troca pelo sucessor (menor da direita) e remove o sucessor."
+        ]
+    },
+    {
+        title: "7) Quando Usar BST",
+        subtitle: "Quando você precisa de busca dinâmica em memória.",
+        bullets: [
+            "Conjunto de elementos com inserções e buscas frequentes.",
+            "Situações em que manter dados aproximadamente ordenados ajuda.",
+            "Base conceitual para árvores balanceadas (AVL/Red-Black) e índices."
+        ]
+    }
+];
+
+const CLASS_DEMO_STEPS = [
+    "Cenário 'Melhor Caso': mostrar altura baixa e poucos passos (O(log n)).",
+    "Cenário 'Pior Caso (Linguiça)': mostrar degradação para O(n).",
+    "Busca com sucesso (valor 60): observar decisões esquerda/direita.",
+    "Busca sem sucesso (valor 65): concluir em NULL e discutir custo.",
+    "Remover folha, remover nó com 1 filho e remover nó com 2 filhos."
+];
 
 export default function BinaryTree() {
   const [activeTab, setActiveTab] = useState('simulador');
@@ -46,6 +125,47 @@ export default function BinaryTree() {
   const dragStart = useRef({ x: 0, y: 0 });
 
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+  const removeNode = (root, value) => {
+    if (!root) return { root: null, removed: false, caseType: null };
+
+    if (value < root.val) {
+      const res = removeNode(root.left, value);
+      root.left = res.root;
+      return { root, removed: res.removed, caseType: res.caseType, successor: res.successor };
+    }
+
+    if (value > root.val) {
+      const res = removeNode(root.right, value);
+      root.right = res.root;
+      return { root, removed: res.removed, caseType: res.caseType, successor: res.successor };
+    }
+
+    if (!root.left && !root.right) {
+      return { root: null, removed: true, caseType: 'leaf' };
+    }
+
+    if (!root.left) {
+      return { root: root.right, removed: true, caseType: 'one-child' };
+    }
+
+    if (!root.right) {
+      return { root: root.left, removed: true, caseType: 'one-child' };
+    }
+
+    let succParent = root;
+    let succ = root.right;
+    while (succ.left) {
+      succParent = succ;
+      succ = succ.left;
+    }
+
+    root.val = succ.val;
+    if (succParent === root) succParent.right = succ.right;
+    else succParent.left = succ.right;
+
+    return { root, removed: true, caseType: 'two-children', successor: succ.val };
+  };
 
   const calculateLayout = (rootObj) => {
     const n = [];
@@ -179,6 +299,62 @@ export default function BinaryTree() {
       setIsLocked(false);
   };
 
+  const handleDelete = async (valStr) => {
+      const val = parseInt(valStr);
+      if (isNaN(val)) return setNarratorMsg("Qual número você quer remover?");
+      if (!treeRoot.current) return setNarratorMsg("A árvore está vazia. Não há nada para remover.");
+
+      setIsLocked(true);
+      setInputValue('');
+      setNarratorMsg(`Procurando o ${val} para remover...`);
+
+      let curr = treeRoot.current;
+      await sleep(700);
+
+      while (curr !== null && curr.val !== val) {
+          setActiveNodeId(curr.id);
+          setSteps(prev => prev + 1);
+
+          if (val < curr.val) {
+              setNarratorMsg(`${val} é menor que ${curr.val}. Descendo à ESQUERDA...`);
+              await sleep(700);
+              curr = curr.left;
+          } else {
+              setNarratorMsg(`${val} é maior que ${curr.val}. Descendo à DIREITA...`);
+              await sleep(700);
+              curr = curr.right;
+          }
+      }
+
+      if (!curr) {
+          setNarratorMsg(`Não encontramos o ${val}. Nada foi removido.`);
+          setActiveNodeId(null);
+          setIsLocked(false);
+          return;
+      }
+
+      setTargetNodeId(curr.id);
+      await sleep(900);
+
+      const result = removeNode(treeRoot.current, val);
+      treeRoot.current = result.root;
+      calculateLayout(treeRoot.current);
+
+      if (result.caseType === 'leaf') {
+          setNarratorMsg(`Remoção concluída: ${val} era folha, então saiu direto.`);
+      } else if (result.caseType === 'one-child') {
+          setNarratorMsg(`Remoção concluída: ${val} tinha 1 filho, então fizemos o "atalho" no ponteiro.`);
+      } else if (result.caseType === 'two-children') {
+          setNarratorMsg(`Remoção concluída: ${val} tinha 2 filhos. Substituímos pelo sucessor ${result.successor}.`);
+      }
+
+      setSteps(prev => prev + 1);
+      await sleep(1300);
+      setActiveNodeId(null);
+      setTargetNodeId(null);
+      setIsLocked(false);
+  };
+
   const handleClear = () => {
       treeRoot.current = null;
       setNodes([]); setEdges([]); setMemory([]);
@@ -206,12 +382,32 @@ export default function BinaryTree() {
 
   const scenRandom = () => {
       const vals = []; 
-      while(vals.length < 7) { let v = Math.floor(Math.random()*90)+10; if(!vals.includes(v)) vals.push(v); }
-      runScenario(vals, "Construindo uma árvore aleatória de 7 nós! Sente e assista.");
+      while(vals.length < 10) { let v = Math.floor(Math.random()*90)+10; if(!vals.includes(v)) vals.push(v); }
+      runScenario(vals, "Construindo uma árvore aleatória de 10 nós! Sente e assista.");
   };
   
   const scenWorst = () => runScenario([10, 20, 30, 40, 50, 60], "Pior Caso: Inserir em ordem crescente transforma a árvore numa Lista Encadeada (O(n)).");
   const scenBest = () => runScenario([50, 25, 75, 10, 30, 60, 90], "Melhor Caso: Inserindo na ordem certa, a árvore cresce 100% balanceada (O(log n)).");
+  
+  const runSearchScenario = async (target, label) => {
+      setIsLocked(true);
+      handleClear();
+      setNarratorMsg(label);
+      await sleep(1600);
+
+      const baseTree = [50, 25, 75, 10, 30, 60, 90];
+      for (const v of baseTree) {
+          await handleInsert(v, true);
+          await sleep(350);
+      }
+
+      setIsLocked(false);
+      await sleep(500);
+      await handleSearch(String(target));
+  };
+
+  const scenSearchHit = () => runSearchScenario(60, "Demo de Busca (SUCESSO): montando árvore-base para achar o 60.");
+  const scenSearchMiss = () => runSearchScenario(65, "Demo de Busca (FALHA): montando árvore-base para procurar o 65.");
 
   // Handlers de Mouse para SVG
   const onWheel = (e) => {
@@ -263,6 +459,7 @@ export default function BinaryTree() {
                   />
                   <button onClick={() => handleInsert(inputValue)} disabled={isLocked} className="btn btn-primary" style={{ background: 'var(--cyan)' }}>Inserir</button>
                   <button onClick={() => handleSearch(inputValue)} disabled={isLocked} className="btn btn-secondary">Buscar</button>
+                  <button onClick={() => handleDelete(inputValue)} disabled={isLocked} className="btn btn-danger">Remover</button>
                 </div>
                 <div style={{marginTop: '10px'}}>
                   <button onClick={handleClear} disabled={isLocked} className="btn btn-danger" style={{width: '100%'}}>💥 Derrubar Árvore</button>
@@ -282,6 +479,14 @@ export default function BinaryTree() {
                  <button className="btn btn-scenario" onClick={scenRandom} disabled={isLocked}>
                     <span className="scen-icon">🎲</span>
                     <div className="scen-texts"><strong>Aleatório</strong><span>10 nós randômicos</span></div>
+                 </button>
+                 <button className="btn btn-scenario" onClick={scenSearchHit} disabled={isLocked}>
+                    <span className="scen-icon">🎯</span>
+                    <div className="scen-texts"><strong>Busca com Sucesso</strong><span>Encontrando 60</span></div>
+                 </button>
+                 <button className="btn btn-scenario" onClick={scenSearchMiss} disabled={isLocked}>
+                    <span className="scen-icon">❌</span>
+                    <div className="scen-texts"><strong>Busca sem Sucesso</strong><span>Procurando 65</span></div>
                  </button>
               </div>
               
@@ -384,12 +589,44 @@ export default function BinaryTree() {
       
       {activeTab === 'teoria' && (
         <section className="tab-pane active">
-           <div className="card glass-panel glow-effect" style={{ borderColor: 'var(--cyan)' }}>
-              <h2>🌳 O que é uma Árvore Binária?</h2>
-              <p className="intro-text">
-                  Em vez de guardar dados em linha reta, a árvore divide os caminhos. Menores para a esquerda, maiores para a direita. Isso faz a busca ser incrivelmente rápida (O(log n)).
+          <div className="theory-layout">
+            <div className="card glass-panel glow-effect theory-hero" style={{ borderColor: 'var(--cyan)' }}>
+              <h2>🌳 Árvore Binária de Busca (BST) - Conteúdo de Aula</h2>
+              <p className="intro-text" style={{ marginBottom: 12 }}>
+                Pense na BST como um sistema de decisões: cada comparação elimina metade do caminho possível quando a árvore está balanceada.
               </p>
-           </div>
+              <p className="subtitle" style={{ marginBottom: 0 }}>
+                Regra-mãe: <strong>esquerda &lt; nó &lt; direita</strong>. A partir dela, inserção, busca e remoção ficam previsíveis.
+              </p>
+            </div>
+
+            <div className="theory-grid">
+              {THEORY_BLOCKS.map((block) => (
+                <div key={block.title} className="card glass-panel glow-effect theory-card">
+                  <h3>{block.title}</h3>
+                  <p className="subtitle">{block.subtitle}</p>
+                  <ul className="theory-list">
+                    {block.bullets.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+
+            <div className="card glass-panel glow-effect theory-card" style={{ borderColor: 'var(--emerald)' }}>
+              <h3>8) Roteiro Prático no Simulador (15-20 min)</h3>
+              <p className="subtitle">Sequência pronta para conduzir a explicação em sala:</p>
+              <ol className="theory-list theory-ordered">
+                {CLASS_DEMO_STEPS.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+              <p className="subtitle" style={{ marginBottom: 0 }}>
+                Perguntas-gatilho para turma: "Qual caminho você escolheria agora?", "Essa árvore ainda está balanceada?", "Quantas comparações fizemos?".
+              </p>
+            </div>
+          </div>
         </section>
       )}
     </div>

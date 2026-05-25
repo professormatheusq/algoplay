@@ -108,6 +108,14 @@ body {
 
 /* TEORIA E HEAP */
 .intro-text, .subtitle { font-size: 1.1rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 20px; }
+.theory-layout { display: flex; flex-direction: column; gap: 20px; }
+.theory-hero h2 { margin-bottom: 10px; }
+.theory-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.theory-card h3 { color: var(--cyan); margin-bottom: 8px; }
+.theory-card .subtitle { margin-bottom: 12px; }
+.theory-list { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; color: var(--text-primary); }
+.theory-list li { line-height: 1.5; }
+.theory-ordered { padding-left: 24px; }
 .explanation-step { display: flex; gap: 15px; margin-bottom: 20px; background: rgba(0,0,0,0.3); padding: 20px; border-radius: 15px; border-left: 5px solid var(--emerald); }
 .step-num { background: var(--emerald); color: #000; width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.1rem; flex-shrink: 0; }
 .memory-parts-list { list-style: none; margin-top: 15px; display: flex; flex-direction: column; gap: 10px;}
@@ -163,11 +171,12 @@ body {
 .btn-scenario-best:hover { border-color: var(--emerald); box-shadow: 0 0 15px rgba(166, 227, 161, 0.3); }
 
 /* MODO LIVRE */
-.input-action-row { display: flex; gap: 10px; }
+.input-action-row { display: flex; gap: 10px; flex-wrap: wrap; }
 .input-action-row input {
-    flex: 1; background: rgba(0,0,0,0.5); border: 2px solid var(--border-color);
+    flex: 1 1 180px; background: rgba(0,0,0,0.5); border: 2px solid var(--border-color);
     color: white; padding: 15px; border-radius: 12px; font-family: var(--font-ui); font-size: 1.2rem; font-weight: 700;
 }
+.input-action-row .btn { flex: 1 1 100px; }
 .input-action-row input:focus { border-color: var(--emerald); outline: none; box-shadow: 0 0 10px rgba(166, 227, 161, 0.4); }
 .quick-setup-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
@@ -231,3 +240,13 @@ pre[class*="language-"] { margin: 0 !important; border-radius: 0 0 20px 20px !im
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 @keyframes slideInUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 1100px) {
+    .simulator-layout { grid-template-columns: 1fr; }
+    .hud-top { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 900px) {
+    .theory-grid { grid-template-columns: 1fr; }
+    .code-tab-layout { grid-template-columns: 1fr; }
+}
